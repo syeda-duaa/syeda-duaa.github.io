@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Password generator — Syeda Dua Bukhari</title>
+<meta name="description" content="Generate a password with the browser's cryptographic RNG. Exact length, guaranteed character classes, entropy readout. Runs entirely offline." />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23fff' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --paper:#faf9f6; --ink:#141413; --muted:#5d5c57; --line:#e3e1d9;
+    --teal:#0f766e; --warn:#9a3412; --card:#fff;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans)}
+  .wrap{max-width:660px;margin:0 auto;padding:40px 22px 64px}
+  header.top{display:flex;justify-content:space-between;align-items:baseline;gap:16px;
+    flex-wrap:wrap;margin-bottom:36px;padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--serif);font-size:17px;font-weight:700;text-decoration:none;color:var(--ink)}
+  .back{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--teal)}
+  .eyebrow{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.13em;
+    color:var(--muted);margin:0 0 10px}
+  h1{font-family:var(--serif);font-size:clamp(28px,6vw,40px);line-height:1.1;
+     letter-spacing:-.02em;margin:0 0 12px;font-weight:600}
+  .lead{color:var(--muted);margin:0 0 28px;max-width:52ch}
+
+  .out{background:var(--card);border:1px solid var(--line);border-radius:12px;
+    padding:22px;margin-bottom:22px}
+  .pw{font-family:var(--mono);font-size:clamp(17px,3.4vw,23px);line-height:1.4;
+    letter-spacing:.01em;word-break:break-all;min-height:1.4em;margin:0 0 14px;
+    font-variant-numeric:tabular-nums}
+  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+  button{padding:10px 16px;font:600 14px var(--sans);color:#fff;background:var(--teal);
+    border:1px solid var(--teal);border-radius:8px;cursor:pointer}
+  button:hover{background:#0b5f58;border-color:#0b5f58}
+  button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  button.ghost{background:transparent;color:var(--ink);border-color:var(--line)}
+  button.ghost:hover{background:#f1efe9;border-color:#cfccc2}
+  .meter{margin-top:16px;font-family:var(--mono);font-size:11.5px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+  .meter strong{color:var(--ink);font-weight:600}
+
+  .bar{height:4px;background:var(--line);border-radius:2px;overflow:hidden;margin-top:10px}
+  .bar i{display:block;height:100%;width:0;background:var(--teal);transition:width .2s ease}
+  .bar i[data-low]{background:var(--warn)}
+  @media (prefers-reduced-motion:reduce){.bar i{transition:none}}
+
+  .panel{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:20px 22px}
+  .field{margin-bottom:18px}
+  .field:last-child{margin-bottom:0}
+  .field .lab{display:flex;justify-content:space-between;align-items:baseline;
+    font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--muted);margin-bottom:8px}
+  .lab b{color:var(--ink);font-size:13px;letter-spacing:0;text-transform:none}
+  input[type=range]{width:100%;accent-color:var(--teal);margin:0}
+  .checks{display:flex;gap:18px;flex-wrap:wrap;margin-top:4px}
+  .chk{display:flex;align-items:center;gap:7px;font-size:14px;color:var(--ink)}
+  .chk input{width:16px;height:16px;accent-color:var(--teal);margin:0}
+  .msg{font-family:var(--mono);font-size:11.5px;color:var(--muted);min-height:1.3em;margin-top:10px}
+  .msg[data-kind=ok]{color:var(--teal)}
+  .note{border-left:3px solid var(--line);padding:2px 0 2px 14px;color:var(--muted);
+    font-size:13.5px;margin-top:22px}
+  .note strong{color:var(--ink)}
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  footer a{color:var(--muted)} footer a:hover{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="https://syeda-duaa.github.io/">Syeda Dua Bukhari</a>
+    <a class="back" href="https://syeda-duaa.github.io/tools/">← tools</a>
+  </header>
+
+  <p class="eyebrow">Tool · password generator</p>
+  <h1>Passwords from the OS, not from Math.random.</h1>
+  <p class="lead">
+    Every character comes from <code>crypto.getRandomValues</code>, the browser's cryptographic
+    random source. Nothing is sent anywhere — this page works with the network off.
+  </p>
+
+  <div class="out">
+    <p class="pw" id="pw" tabindex="0" aria-live="polite" aria-atomic="true">—</p>
+    <div class="row">
+      <button id="regen" type="button">Generate</button>
+      <button id="copy" class="ghost" type="button">Copy</button>
+    </div>
+    <div class="bar" aria-hidden="true"><i id="fill"></i></div>
+    <div class="meter">
+      <span>length <strong id="len">20</strong> · pool <strong id="pool">—</strong> chars</span>
+      <span>~<strong id="bits">—</strong> bits of entropy</span>
+    </div>
+    <p class="msg" id="msg" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="panel">
+    <div class="field">
+      <div class="lab"><label for="n">Length</label><b><span id="nval">20</span></b></div>
+      <input id="n" type="range" min="8" max="64" value="20" step="1" />
+    </div>
+    <div class="checks">
+      <label class="chk"><input id="sym" type="checkbox" checked /> Symbols</label>
+      <label class="chk"><input id="amb" type="checkbox" /> Exclude look-alikes (I l 1 O 0 o)</label>
+    </div>
+  </div>
+
+  <p class="note">
+    <strong>Why this matters.</strong> <code>Math.random()</code> is a predictable
+    pseudo-random generator — its output can be reconstructed from enough samples.
+    Generating a password with it is the single most common mistake in password tools.
+    <code>crypto.getRandomValues</code> is designed to be unpredictable.
+  </p>
+
+  <footer>
+    <span>Client-side only · no network requests</span>
+    <span><a href="https://github.com/syeda-duaa/simple-password-generator-using-python" rel="noopener">python source ↗</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  var LOW = 'abcdefghijklmnopqrstuvwxyz';
+  var UP  = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+  var DIG = '0123456789';
+  var SYM = '!@#$%^&*()-_=+[]{};:,.?/';
+  var AMB = 'Il1O0o|';
+
+  var el = function (id) { return document.getElementById(id); };
+  var out = el('pw'), msgEl = el('msg'), nEl = el('n'), nval = el('nval');
+  var symEl = el('sym'), ambEl = el('amb'), fill = el('fill');
+  var bitsEl = el('bits'), poolEl = el('pool'), lenEl = el('len');
+
+  // Uniform integer in [0, max) from the CSPRNG, rejecting modulo bias.
+  function randInt(max) {
+    if (max <= 0) throw new Error('bad range');
+    var limit = Math.floor(0xFFFFFFFF / max) * max;
+    var buf = new Uint32Array(1);
+    for (;;) {
+      crypto.getRandomValues(buf);
+      if (buf[0] < limit) return buf[0] % max;
+    }
+  }
+
+  function pick(set) {
+    if (!set.length) throw new Error('empty set');
+    return set.charAt(randInt(set.length));
+  }
+
+  function strip(set, remove) {
+    var o = '';
+    for (var i = 0; i < set.length; i++) if (remove.indexOf(set.charAt(i)) === -1) o += set.charAt(i);
+    return o;
+  }
+
+  function build(length, useSym, noAmb) {
+    if (length < 4) throw new Error('too short');
+
+    var low = noAmb ? strip(LOW, AMB) : LOW;
+    var up  = noAmb ? strip(UP, AMB) : UP;
+    var dig = noAmb ? strip(DIG, '1' + '0' + 'O' + 'o') : DIG;
+    var sym = noAmb ? strip(SYM, AMB) : SYM;
+    dig = dig || DIG;
+
+    var required = [pick(low), pick(up), pick(dig)];
+    if (useSym) required.push(pick(sym));
+
+    var pool = low + up + dig + (useSym ? sym : '');
+    var chars = required.slice();
+    while (chars.length < length) chars.push(pick(pool));
+
+    // Fisher–Yates, driven by the same CSPRNG.
+    for (var i = chars.length - 1; i > 0; i--) {
+      var j = randInt(i + 1);
+      var t = chars[i]; chars[i] = chars[j]; chars[j] = t;
+    }
+    return { pw: chars.join(''), pool: pool.length };
+  }
+
+  function refresh() {
+    var n = parseInt(nEl.value, 10);
+    var useSym = symEl.checked;
+    var noAmb = ambEl.checked;
+    nval.textContent = n;
+
+    var r;
+    try {
+      r = build(n, useSym, noAmb);
+    } catch (e) {
+      msgEl.textContent = 'Could not generate — try a longer length.';
+      msgEl.setAttribute('data-kind', 'error');
+      return;
+    }
+
+    out.textContent = r.pw;
+    lenEl.textContent = n;
+    poolEl.textContent = r.pool;
+    var bits = Math.round(n * Math.log2(r.pool));
+    bitsEl.textContent = bits;
+
+    // Fill bar scaled to 128 bits, the point where length stops being the risk.
+    var pct = Math.min(100, (bits / 128) * 100);
+    fill.style.width = pct + '%';
+    if (bits < 64) fill.setAttribute('data-low', '');
+    else fill.removeAttribute('data-low');
+    msgEl.textContent = '';
+    msgEl.removeAttribute('data-kind');
+  }
+
+  async function copy() {
+    var text = out.textContent;
+    if (!text || text === '—') return;
+    try {
+      if (navigator.clipboard && window.isSecureContext) {
+        await navigator.clipboard.writeText(text);
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = text; ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta); ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
+      msgEl.textContent = 'Copied to clipboard.';
+      msgEl.setAttribute('data-kind', 'ok');
+      setTimeout(function () {
+        if (msgEl.getAttribute('data-kind') === 'ok') { msgEl.textContent = ''; msgEl.removeAttribute('data-kind'); }
+      }, 2200);
+    } catch (e) {
+      msgEl.textContent = 'Copy failed — select the password and copy manually.';
+      msgEl.setAttribute('data-kind', 'error');
+    }
+  }
+
+  el('regen').addEventListener('click', refresh);
+  el('copy').addEventListener('click', copy);
+  nEl.addEventListener('input', refresh);
+  symEl.addEventListener('change', refresh);
+  ambEl.addEventListener('change', refresh);
+
+  refresh();
+})();
+</script>
+</body>
+</html>

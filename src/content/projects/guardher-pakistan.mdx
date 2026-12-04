@@ -1,0 +1,180 @@
+---
+title: "Safety scores with the uncertainty left in"
+kicker: "02 · ML for good · Solo build"
+stack: "Streamlit · scikit-learn Random Forest · Folium · geopy"
+summary: "A route-safety app for women commuters in Pakistani cities. It scores three candidate routes 0–100 with letter grades, and says plainly — on every screen — that the model is trained on synthetic incident data."
+order: 2
+repo: "https://github.com/syeda-duaa/guardher-pakistan"
+toc:
+  - id: what-it-does
+    label: What it does
+  - id: features
+    label: Features
+  - id: the-model
+    label: The model
+  - id: honesty
+    label: The honesty part
+  - id: run-it
+    label: Run it locally
+  - id: emergency
+    label: Emergency numbers
+---
+
+import Chip from '../../components/Chip.astro';
+
+<div class="disclosure">
+  <Chip variant="warn">Synthetic data — labelled in-app</Chip>
+  <Chip variant="warn">Decision support, not a guarantee</Chip>
+</div>
+
+<div class="body-copy prose" id="what-it-does">
+
+## What it does
+
+Pick a start, a destination and a time of day. GuardHer generates **three candidate walking routes** between them and scores each one **0–100**, with a letter grade **A–F** and a risk label (Safe / Moderate / High Risk / Very High Risk).
+
+The scores come from a Random Forest over **11 features** — distance to the nearest police station, hospital and bus stop; incident density at 500 m and 1 km; average incident severity nearby; hour of day; a time-risk score; night and evening flags; and an isolation score. Routes are ranked by average safety score, and the safest is highlighted as recommended.
+
+The honest part: **it's trained on synthetic incident data**, and the app says so on every screen. Sourcing real incident data is the next milestone. This is decision support, not a guarantee.
+
+</div>
+
+<div class="prose" id="features">
+
+## Features
+
+<div class="feature-grid">
+  <div class="feature">
+    <div class="f-n mono">3</div>
+    <div class="f-l">Candidate routes scored side by side</div>
+    <div class="f-d">shortest · main roads · alternative</div>
+  </div>
+  <div class="feature">
+    <div class="f-n mono">0–100</div>
+    <div class="f-l">Safety score with letter grade</div>
+    <div class="f-d">A–F and risk label per route</div>
+  </div>
+  <div class="feature">
+    <div class="f-n mono">4</div>
+    <div class="f-l">Risk classes predicted</div>
+    <div class="f-d">Random Forest, 100 trees</div>
+  </div>
+  <div class="feature">
+    <div class="f-n mono">11</div>
+    <div class="f-l">Features per location-hour</div>
+    <div class="f-d">geo, incident, time, isolation</div>
+  </div>
+  <div class="feature">
+    <div class="f-n mono">500 m / 1 km</div>
+    <div class="f-l">Incident-density radii</div>
+    <div class="f-d">plus average severity at 500 m</div>
+  </div>
+  <div class="feature">
+    <div class="f-n mono">1099</div>
+    <div class="f-l">Women Helpline built in</div>
+    <div class="f-d">plus police, ambulance, rescue</div>
+  </div>
+</div>
+
+<div class="body-copy">
+
+Beyond the scores, the app includes an interactive **Folium map** with an incident heatmap, a per-route risk breakdown (incident risk, isolation risk, help-availability risk, time-of-day risk), safety tips that change with the time of travel, a tab that explains the exact features behind a prediction, an anonymous area-reporting demo UI, and city presets for **Lahore, Islamabad and Karachi** plus custom coordinates.
+
+</div>
+
+</div>
+
+<div class="prose" id="the-model">
+
+## The model
+
+<div class="body-copy">
+
+A **Random Forest classifier (100 trees)** predicts one of four risk classes from 11 features, which are then converted to a 0–100 safety score. If the model file isn't present, the app falls back to a transparent rule-based heuristic rather than crashing — a deliberate choice for a tool people might run locally.
+
+</div>
+
+<div class="table-wrap">
+  <table>
+    <caption class="sr-only">The 11 features used by the GuardHer model</caption>
+    <thead>
+      <tr><th>Feature</th><th>What it measures</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>dist_police</code></td><td>Distance to the nearest police station</td></tr>
+      <tr><td><code>dist_hospital</code></td><td>Distance to the nearest hospital</td></tr>
+      <tr><td><code>dist_bus_stop</code></td><td>Distance to the nearest bus stop</td></tr>
+      <tr><td><code>incidents_500m</code></td><td>Incident count within 500 m</td></tr>
+      <tr><td><code>incidents_1km</code></td><td>Incident count within 1 km</td></tr>
+      <tr><td><code>avg_severity_500m</code></td><td>Average incident severity within 500 m</td></tr>
+      <tr><td><code>hour</code></td><td>Hour of day</td></tr>
+      <tr><td><code>time_risk_score</code></td><td>Time-of-day risk score</td></tr>
+      <tr><td><code>is_night</code></td><td>Night flag</td></tr>
+      <tr><td><code>is_evening</code></td><td>Evening flag</td></tr>
+      <tr><td><code>isolation_score</code></td><td>Isolation score</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="src-line mono">Feature list documented in the <a href="https://github.com/syeda-duaa/guardher-pakistan#readme" target="_blank" rel="noopener noreferrer">repo README ↗</a></p>
+
+</div>
+
+<div class="prose" id="honesty">
+
+## The honesty part
+
+<blockquote>
+Trained on synthetic incident data — disclosed in-app on every screen. Sourcing real data is the next milestone.
+</blockquote>
+
+<div class="body-copy">
+
+A safety app that quietly overstated its evidence would be worse than useless, so the constraints are stated in the product itself, not buried in a README: the data is synthetic, the score is a **relative comparison between routes** rather than an absolute probability of harm, and it is **decision support, not a guarantee**.
+
+There is also deliberately **no live demo link** — I'm not going to ship a public link that implies this is a production safety service while the training data is synthetic. The repo is public and runs locally in three commands.
+
+</div>
+
+</div>
+
+<div class="prose" id="run-it">
+
+## Run it locally
+
+<div class="runblock">
+  <span class="ln"><span class="cmt"># clone and install</span></span>
+  <span class="ln"><span class="prompt">$</span> git clone https://github.com/syeda-duaa/guardher-pakistan.git</span>
+  <span class="ln"><span class="prompt">$</span> cd guardher-pakistan</span>
+  <span class="ln"><span class="prompt">$</span> pip install -r requirements.txt</span>
+  <span class="ln"><span class="prompt">$</span> streamlit run app.py</span>
+</div>
+
+</div>
+
+<div class="prose" id="emergency">
+
+## Emergency numbers
+
+<div class="body-copy">
+
+Built into the app so they're there when they're needed.
+
+</div>
+
+<div class="emergency">
+  <div><div class="e-n">15</div><div class="e-l">Police</div></div>
+  <div><div class="e-n">1099</div><div class="e-l">Women Helpline</div></div>
+  <div><div class="e-n">115</div><div class="e-l">Ambulance</div></div>
+  <div><div class="e-n">1122</div><div class="e-l">Rescue</div></div>
+</div>
+
+<div class="body-copy">
+
+<div class="callout warn">
+  <b>Scope note:</b> the 11 features and 4 risk classes describe the current synthetic-data build. Real incident data may need a different feature set — that's part of why sourcing it is the next milestone, not a footnote.
+</div>
+
+</div>
+
+</div>

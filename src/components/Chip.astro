@@ -1,0 +1,16 @@
+---
+interface Props {
+  variant?: 'default' | 'warn' | 'clean';
+  class?: string;
+}
+const { variant = 'default', class: className = '' } = Astro.props;
+---
+
+<span class:list={['chip', variant !== 'default' && variant, className]}><slot /></span>
+
+<style>
+  .chip.clean {
+    background: var(--accent);
+    color: #fff;
+  }
+</style>

@@ -1,0 +1,111 @@
+---
+/**
+ * One credential card. Opens a self-hosted PDF; optional external Verify.
+ * Whole card is keyboard-focusable via the primary link's stretched
+ * pseudo-element, so there is exactly one tab stop plus the verify link.
+ */
+import { withBase } from '../data/site';
+
+interface Props {
+  title: string;
+  org: string;
+  date?: string;
+  /** Self-hosted file under /public/certs/ (optional). */
+  file?: string;
+  /** Folder fallback when there is no single document. */
+  folderUrl?: string;
+  fileLabel?: string;
+  verifyUrl?: string;
+  verifyLabel?: string;
+  note?: string;
+}
+
+const {
+  title,
+  org,
+  date,
+  file,
+  folderUrl,
+  fileLabel = 'Open PDF ↗',
+  verifyUrl,
+  verifyLabel = 'Verify ↗',
+  note,
+} = Astro.props;
+
+const href = file ? withBase(`/certs/${file}`) : folderUrl;
+---
+
+<article class="cert card card-hover">
+  <div class="cert-body">
+    <h3>{title}</h3>
+    <p class="org">{org}</p>
+    {date && <p class="date mono">{date}</p>}
+    {note && <p class="note">{note}</p>}
+  </div>
+  <div class="cert-links">
+    {href && (
+      <a class="primary-link" href={href} target="_blank" rel="noopener noreferrer">
+        {file ? fileLabel : 'See certificates folder ↗'}<span class="stretch" aria-hidden="true"></span>
+      </a>
+    )}
+    {verifyUrl && (
+      <a class="verify" href={verifyUrl} target="_blank" rel="noopener noreferrer">{verifyLabel}</a>
+    )}
+  </div>
+</article>
+
+<style>
+  .cert {
+    display: flex;
+    justify-content: space-between;
+    gap: 18px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    position: relative;
+  }
+  .cert h3 {
+    font-family: var(--sans);
+    font-size: 15px;
+    font-weight: 600;
+    line-height: 1.4;
+    color: var(--ink);
+  }
+  .org { font-size: 13px; color: var(--muted); margin-top: 3px; line-height: 1.45; }
+  .date { font-size: 11.5px; color: var(--muted); margin-top: 5px; }
+  .note { font-size: 13px; color: var(--body); margin-top: 6px; max-width: 52ch; }
+  .cert-links {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .primary-link {
+    font: 600 12px/1.4 var(--mono);
+    color: var(--accent-ink);
+    white-space: nowrap;
+    position: static;
+  }
+  .stretch {
+    position: absolute;
+    inset: 0;
+    border-radius: var(--r);
+  }
+  .primary-link:focus-visible { outline: none; }
+  .primary-link:focus-visible .stretch {
+    outline: 2px solid var(--accent);
+    outline-offset: 3px;
+  }
+  .verify {
+    font: 500 11px/1.4 var(--mono);
+    color: var(--muted);
+    white-space: nowrap;
+    position: relative;
+    z-index: 1;
+  }
+  .verify:hover { color: var(--accent-ink); }
+  @media (max-width: 560px) {
+    .cert { flex-direction: column; gap: 10px; }
+    .cert-links { flex-direction: row; align-items: center; }
+  }
+</style>

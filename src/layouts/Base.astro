@@ -1,0 +1,94 @@
+---
+import '@fontsource-variable/fraunces';
+import '@fontsource-variable/inter';
+import '@fontsource-variable/jetbrains-mono';
+import '../styles/global.css';
+import { ClientRouter } from 'astro:transitions';
+import Seo from '../components/Seo.astro';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  ogType?: 'website' | 'article' | 'profile';
+  noindex?: boolean;
+  jsonLd?: Record<string, unknown> | null;
+}
+
+const { title, description, path, ogType, noindex, jsonLd } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en" class="no-js">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <script is:inline>
+      // Gate reveal/motion styles on JS availability.
+      document.documentElement.classList.remove('no-js');
+      document.documentElement.classList.add('js');
+      // Apply the saved sidebar state before first paint (no flash).
+      try {
+        if (localStorage.getItem('sb') === 'collapsed') {
+          document.documentElement.classList.add('sb-collapsed');
+        }
+      } catch (e) {}
+    </script>
+    <Seo title={title} description={description} path={path} ogType={ogType} noindex={noindex} jsonLd={jsonLd} />
+    <ClientRouter />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <slot />
+    <script>
+      import '../scripts/motion';
+    </script>
+  </body>
+</html>
+
+<style is:global>
+  .skip {
+    position: absolute;
+    left: -9999px;
+    top: 0;
+    z-index: 100;
+    background: var(--accent);
+    color: #fff;
+    padding: 10px 16px;
+    border-radius: 0 0 8px 0;
+    font-weight: 600;
+  }
+  .skip:focus {
+    left: 0;
+    border: 0;
+  }
+
+  /* ClientRouter page-load: 8px rise on main, 200ms ease-out */
+  @keyframes page-rise {
+    from { opacity: 0; transform: translateY(8px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    main { animation: page-rise 0.2s ease-out both; }
+  }
+
+  /* View-transition tuning */
+  @media (prefers-reduced-motion: no-preference) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) {
+      animation-duration: 0.2s;
+    }
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
+  }
+</style>

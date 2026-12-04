@@ -1,0 +1,56 @@
+[
+  {
+    "name": "code-review-task1-quality-estimation",
+    "arch": "RoBERTa",
+    "date": "Jun 29, 2026",
+    "isoDate": "2026-06-29",
+    "tag": "original",
+    "stage": "Stage 1 · diff quality",
+    "url": "https://huggingface.co/Aimysky/code-review-task1-quality-estimation"
+  },
+  {
+    "name": "code-review-task2-comment-generation",
+    "arch": "BART",
+    "date": "Jun 29, 2026",
+    "isoDate": "2026-06-29",
+    "tag": "original",
+    "stage": "Stage 2 · review comment",
+    "url": "https://huggingface.co/Aimysky/code-review-task2-comment-generation"
+  },
+  {
+    "name": "code-review-task3-code-refinement",
+    "arch": "BART",
+    "date": "Jun 29, 2026",
+    "isoDate": "2026-06-29",
+    "tag": "original",
+    "stage": "Stage 3 · code refinement",
+    "url": "https://huggingface.co/Aimysky/code-review-task3-code-refinement"
+  },
+  {
+    "name": "code-review-task1-diff-quality-clean",
+    "arch": "RoBERTa",
+    "date": "Jul 2, 2026",
+    "isoDate": "2026-07-02",
+    "tag": "leakage fixed",
+    "stage": "Stage 1 · diff quality",
+    "url": "https://huggingface.co/Aimysky/code-review-task1-diff-quality-clean"
+  },
+  {
+    "name": "code-review-task1-diff-quality-clean2",
+    "arch": "RoBERTa",
+    "date": "Jul 4, 2026",
+    "isoDate": "2026-07-04",
+    "tag": "multi-seed re-train",
+    "stage": "Stage 1 · diff quality",
+    "url": "https://huggingface.co/Aimysky/code-review-task1-diff-quality-clean2"
+  },
+  {
+    "name": "code-review-task2-comment-generation-clean2",
+    "arch": "BART",
+    "date": "Jul 5, 2026",
+    "isoDate": "2026-07-05",
+    "tag": "cleaned re-train",
+    "stage": "Stage 2 · review comment",
+    "url": "https://huggingface.co/Aimysky/code-review-task2-comment-generation-clean2"
+  }
+]

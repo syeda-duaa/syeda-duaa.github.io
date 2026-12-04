@@ -1,0 +1,63 @@
+---
+/**
+ * Three-stage research pipeline as inline SVG. Tokens come from CSS vars.
+ */
+---
+
+<figure class="pipe-fig">
+  <svg viewBox="0 0 900 210" role="img" aria-labelledby="pipe-title pipe-desc" preserveAspectRatio="xMidYMid meet">
+    <title id="pipe-title">Three-stage transformer pipeline</title>
+    <desc id="pipe-desc">Stage 1 uses RoBERTa to assess the quality of a code diff. Stage 2 uses BART to generate a review comment. Stage 3 uses BART to refine the code.</desc>
+
+    <defs>
+      <marker id="arrowhead" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#5B6472" />
+      </marker>
+    </defs>
+
+    <!-- stage 1 -->
+    <g>
+      <rect x="2" y="30" width="252" height="150" rx="12" fill="#FFFFFF" stroke="#E7E2D8" stroke-width="1.5" />
+      <text x="22" y="62" font-family="JetBrains Mono Variable, monospace" font-size="11" font-weight="600" letter-spacing="1.5" fill="#0A5A50">STAGE 1 · ROBERTA</text>
+      <text x="22" y="96" font-family="Fraunces Variable, Georgia, serif" font-size="22" font-weight="600" fill="#16181D">Diff quality</text>
+      <text x="22" y="122" font-family="Inter Variable, sans-serif" font-size="13" fill="#5B6472">Classifier: is this diff</text>
+      <text x="22" y="140" font-family="Inter Variable, sans-serif" font-size="13" fill="#5B6472">well-formed and reviewable?</text>
+      <text x="22" y="165" font-family="JetBrains Mono Variable, monospace" font-size="10.5" fill="#5B6472">quality-estimation</text>
+    </g>
+
+    <line x1="258" y1="105" x2="316" y2="105" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrowhead)" />
+
+    <!-- stage 2 -->
+    <g>
+      <rect x="324" y="30" width="252" height="150" rx="12" fill="#FFFFFF" stroke="#E7E2D8" stroke-width="1.5" />
+      <text x="344" y="62" font-family="JetBrains Mono Variable, monospace" font-size="11" font-weight="600" letter-spacing="1.5" fill="#0A5A50">STAGE 2 · BART</text>
+      <text x="344" y="96" font-family="Fraunces Variable, Georgia, serif" font-size="22" font-weight="600" fill="#16181D">Review comment</text>
+      <text x="344" y="122" font-family="Inter Variable, sans-serif" font-size="13" fill="#5B6472">Generate the reviewer's</text>
+      <text x="344" y="140" font-family="Inter Variable, sans-serif" font-size="13" fill="#5B6472">note for the change.</text>
+      <text x="344" y="165" font-family="JetBrains Mono Variable, monospace" font-size="10.5" fill="#5B6472">comment-generation</text>
+    </g>
+
+    <line x1="580" y1="105" x2="638" y2="105" stroke="#5B6472" stroke-width="1.5" marker-end="url(#arrowhead)" />
+
+    <!-- stage 3 -->
+    <g>
+      <rect x="646" y="30" width="252" height="150" rx="12" fill="#FFFFFF" stroke="#E7E2D8" stroke-width="1.5" />
+      <text x="666" y="62" font-family="JetBrains Mono Variable, monospace" font-size="11" font-weight="600" letter-spacing="1.5" fill="#0A5A50">STAGE 3 · BART</text>
+      <text x="666" y="96" font-family="Fraunces Variable, Georgia, serif" font-size="22" font-weight="600" fill="#16181D">Code refinement</text>
+      <text x="666" y="122" font-family="Inter Variable, sans-serif" font-size="13" fill="#5B6472">Rewrite the code to</text>
+      <text x="666" y="140" font-family="Inter Variable, sans-serif" font-size="13" fill="#5B6472">address the comment.</text>
+      <text x="666" y="165" font-family="JetBrains Mono Variable, monospace" font-size="10.5" fill="#5B6472">code-refinement</text>
+    </g>
+  </svg>
+  <figcaption class="mono">All three stages trained and hosted on Hugging Face — timeline below.</figcaption>
+</figure>
+
+<style>
+  .pipe-fig { margin-top: 22px; }
+  svg { width: 100%; height: auto; display: block; }
+  figcaption {
+    font-size: 11.5px;
+    color: var(--muted);
+    margin-top: 10px;
+  }
+</style>

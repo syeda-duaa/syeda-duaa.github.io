@@ -1,0 +1,156 @@
+---
+/**
+ * The signature interactive: cost-sensitive thresholds.
+ * Data comes ONLY from src/data/cost-scenarios.json — four real rows from
+ * cost_sensitivity_results.csv. No interpolation.
+ *
+ * Default state is index 2 (100:1 baseline), server-rendered, so the widget
+ * is fully readable without JS; the island only upgrades the interaction.
+ */
+import scenarios from '../data/cost-scenarios.json';
+import { LINKS } from '../data/site';
+
+const initial = scenarios[2]!;
+---
+
+<section class="widget" id="threshold-widget" aria-labelledby="widget-title">
+  <p class="wh">INTERACTIVE · REAL RESULTS</p>
+  <h3 id="widget-title">What should the fraud threshold be? It depends on the cost of being wrong.</h3>
+
+  <div class="control">
+    <label for="costRange">Cost of a missed fraud vs. a false alarm</label>
+    <output id="ratioOut" for="costRange" aria-hidden="true">{initial.ratio}</output>
+  </div>
+
+  <input
+    type="range"
+    id="costRange"
+    min="0"
+    max="3"
+    step="1"
+    value="2"
+    aria-label="Cost ratio scenario"
+    aria-valuetext={`${initial.ratio}, threshold ${initial.threshold.toFixed(2)}`}
+  />
+
+  <div class="ticks mono" aria-hidden="true">
+    {scenarios.map((s) => <span>{s.ratio.replace(/\s/g, '')}</span>)}
+  </div>
+
+  <div class="readout" aria-live="polite" aria-atomic="true">
+    <div class="cell">
+      <span class="big" data-out="threshold">{initial.threshold.toFixed(2)}</span>
+      <span class="lbl">decision threshold</span>
+    </div>
+    <div class="cell">
+      <span class="big" data-out="precision">{(initial.precision * 100).toFixed(1)}%</span>
+      <span class="lbl">precision</span>
+    </div>
+    <div class="cell">
+      <span class="big" data-out="recall">{(initial.recall * 100).toFixed(1)}%</span>
+      <span class="lbl">recall — fraud caught</span>
+    </div>
+  </div>
+
+  <div class="scenario-block" aria-live="polite">
+    <p class="scenario" data-out="label">{initial.label}</p>
+    <p class="note" data-out="note">{initial.note}</p>
+  </div>
+
+  <p class="src mono">
+    Source:
+    <a href={LINKS.fraudCostCsv} target="_blank" rel="noopener noreferrer">cost_sensitivity_results.csv ↗</a>
+    — four real rows, no interpolation.
+  </p>
+
+  <script type="application/json" id="cost-data" set:html={JSON.stringify(scenarios)} />
+</section>
+
+<style>
+  .widget {
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--paper);
+    padding: 22px 24px;
+    margin-top: 22px;
+  }
+  .wh {
+    font: 600 10.5px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    color: var(--accent-ink);
+  }
+  h3 {
+    font-family: var(--serif);
+    font-size: 19px;
+    font-weight: 600;
+    margin: 8px 0 18px;
+    max-width: 44ch;
+  }
+  .control {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    gap: 12px;
+  }
+  .control label { font-size: 13.5px; color: var(--muted); }
+  .control output {
+    font: 600 17px/1 var(--mono);
+    color: var(--ink);
+    white-space: nowrap;
+  }
+  input[type='range'] {
+    width: 100%;
+    margin: 16px 0 4px;
+    accent-color: var(--accent);
+    cursor: pointer;
+    min-height: 28px;
+  }
+  .ticks {
+    display: flex;
+    justify-content: space-between;
+    font-size: 11px;
+    color: var(--muted);
+  }
+  .readout {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 16px;
+  }
+  .cell {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 10px;
+    padding: 12px 14px;
+    /* fixed-width mono cells: zero layout shift between values */
+    min-width: 0;
+  }
+  .big {
+    display: block;
+    font: 600 22px/1.2 var(--mono);
+    color: var(--accent-ink);
+    font-variant-numeric: tabular-nums;
+    transition: opacity 0.15s ease, transform 0.15s ease;
+    white-space: nowrap;
+  }
+  .big.is-changing { opacity: 0; transform: translateY(4px); }
+  .lbl { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; }
+  .scenario-block { margin-top: 16px; min-height: 72px; }
+  .scenario { font: 600 12px/1.5 var(--mono); color: var(--ink); }
+  .note {
+    font-size: 14px;
+    color: var(--body);
+    margin-top: 4px;
+    max-width: 60ch;
+    transition: opacity 0.15s ease;
+  }
+  .note.is-changing { opacity: 0; }
+  .src { font-size: 11px; color: var(--muted); margin-top: 14px; }
+  .src a { font-size: 11px; }
+  @media (max-width: 560px) {
+    .widget { padding: 18px 16px; }
+    .readout { grid-template-columns: 1fr 1fr 1fr; gap: 8px; }
+    .cell { padding: 10px 10px; }
+    .big { font-size: 18px; }
+  }
+</style>

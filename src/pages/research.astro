@@ -1,0 +1,227 @@
+---
+import Base from '../layouts/Base.astro';
+import MobileNav from '../components/MobileNav.astro';
+import Chip from '../components/Chip.astro';
+import PipelineDiagram from '../components/PipelineDiagram.astro';
+import ModelTimeline from '../components/ModelTimeline.astro';
+import { LINKS, SITE, withBase } from '../data/site';
+
+const sections = [
+  { id: 'pipeline', label: 'Pipeline' },
+  { id: 'leakage', label: 'The leakage' },
+  { id: 'seeds', label: 'Multi-seed' },
+  { id: 'timeline', label: 'Model timeline' },
+  { id: 'claims', label: 'Claims' },
+];
+
+const jsonLd = {
+  '@context': 'https://schema.org',
+  '@type': 'ScholarlyArticle',
+  name: 'Three-Stage Transformer Pipeline for Automated Code Review',
+  author: [
+    { '@type': 'Person', name: 'Syeda Dua Bukhari' },
+    { '@type': 'Person', name: 'Bushra Javed' },
+  ],
+  contributor: { '@type': 'Person', name: 'Jalil Abbas' },
+  creativeWorkStatus: 'In progress',
+  url: `${Astro.site}${import.meta.env.BASE_URL.replace(/\/$/, '')}/research/`,
+};
+---
+
+<Base
+  title="Research — I made my scores worse. On purpose. | Syeda Dua Bukhari"
+  description="A three-stage transformer pipeline for automated code review: two data-leakage bugs found and fixed in my own research, multi-seed replication, and six public models on Hugging Face. Manuscript in progress."
+  path="/research"
+  jsonLd={jsonLd}
+>
+  <MobileNav current="/research" sections={sections} />
+  <div class="layout">
+
+    <main id="main">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href={withBase('/')}>Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">Research</span>
+      </nav>
+
+      <header class="r-hero" id="top">
+        <p class="eyebrow">Research · Manuscript in progress</p>
+        <h1>I made my scores worse. On purpose.</h1>
+        <p class="lead">
+          A three-stage transformer pipeline for automated code review — co-authored with Bushra Javed,
+          supervised by Jalil Abbas, Institute of Computational Intelligence, Gomal University.
+        </p>
+        <div class="chips">
+          <Chip>Manuscript in progress</Chip>
+          <Chip>6 public models</Chip>
+          <Chip>2 leakage bugs found</Chip>
+          <Chip>Independent multi-seed run</Chip>
+        </div>
+      </header>
+
+      <section class="prose-block" id="pipeline">
+        <h2>The pipeline</h2>
+        <div class="body-copy">
+          <p>
+            Three transformer stages, each doing one job. Stage 1 classifies whether an incoming code
+            diff is well-formed and reviewable. Stage 2 generates the reviewer's comment. Stage 3 rewrites
+            the code to address it. All three models were trained and hosted on Hugging Face.
+          </p>
+        </div>
+        <PipelineDiagram />
+      </section>
+
+      <section class="prose-block" id="leakage">
+        <h2>The part I'm proudest of</h2>
+        <div class="body-copy">
+          <p>
+            The part I'm proudest of isn't the architecture: <b>I found two input fields leaking the
+            prediction target</b>, cut them, and re-trained. Inflated accuracy and BLEU collapsed to
+            their real values. Then I re-ran the quality task across multiple seeds to prove the honest
+            numbers were stable — and rebuilt every reported metric from raw notebook outputs.
+          </p>
+          <p>
+            You can verify the story yourself: the original models and the cleaned re-trains are all
+            public on Hugging Face, timestamps included. The manuscript is in progress — no published
+            results are claimed here.
+          </p>
+        </div>
+
+        <div class="leak-grid">
+          <div class="leak-card">
+            <span class="l-k mono">WHAT LEAKED</span>
+            <p>Two input fields that contained information about the prediction target — model scores that looked like success but were the label wearing a disguise.</p>
+          </div>
+          <div class="leak-card">
+            <span class="l-k mono">WHAT I DID</span>
+            <p>Cut both fields, re-trained every stage, and rebuilt all reported metrics from raw notebook outputs instead of notebook prose.</p>
+          </div>
+          <div class="leak-card">
+            <span class="l-k mono">WHAT HAPPENED</span>
+            <p>Accuracy and BLEU dropped to their real, lower values. I kept them. Then ran an independent multi-seed replication of the diff-quality task.</p>
+          </div>
+        </div>
+
+        <div class="callout">
+          <span class="eyebrow">Why this is the honest proof</span>
+          A model timeline can't be backdated. The originals are public (Jun 29), the leakage fix is public
+          (Jul 2), the multi-seed re-train is public (Jul 4) — the dates document the story.
+        </div>
+      </section>
+
+      <section class="prose-block" id="seeds">
+        <h2>Multi-seed, not lucky</h2>
+        <div class="body-copy">
+          <p>
+            A single good run tells you a number. It doesn't tell you whether the number is stable.
+            I re-ran the diff-quality task across multiple seeds and rebuilt the reported metrics from
+            the raw outputs of each run, so the honest numbers come with a spread rather than a single
+            lucky point.
+          </p>
+          <p>
+            <b>No numeric research metrics are public yet.</b> The manuscript is in progress and the
+            results aren't mine to quote out of context — so this page deliberately shows the method and
+            the public artifact trail instead of a leaderboard row.
+          </p>
+        </div>
+      </section>
+
+      <section class="prose-block" id="timeline">
+        <h2>Model timeline</h2>
+        <div class="body-copy">
+          <p>Every model below is public on Hugging Face. Click any row to open its model card.</p>
+        </div>
+        <ModelTimeline />
+      </section>
+
+      <section class="prose-block" id="claims">
+        <h2>What's claimed — and what isn't</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Claim</th><th>Status</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Three-stage transformer pipeline for code review</td><td class="num">Built · models public</td></tr>
+              <tr><td>Two data-leakage bugs found and fixed</td><td class="num">Documented · models public</td></tr>
+              <tr><td>Independent multi-seed replication of diff-quality task</td><td class="num">Run · clean2 public</td></tr>
+              <tr><td>All reported metrics rebuilt from raw notebook outputs</td><td class="num">Done</td></tr>
+              <tr><td>Numeric research metrics</td><td class="num">Withheld until the manuscript completes</td></tr>
+              <tr><td>Manuscript</td><td class="num">In progress</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="linkrow">
+          <a href={LINKS.huggingface} target="_blank" rel="noopener noreferrer">ALL MODELS ON HUGGING FACE ↗</a>
+          <a href={`mailto:${SITE.email}?subject=Research%20question`}>ASK ABOUT THE MANUSCRIPT ↗</a>
+        </div>
+      </section>
+
+      <footer class="page-foot mono">
+        <span>© 2026 Syeda Dua Bukhari</span>
+        <span>Built with Astro · no tracking</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .crumbs a { color: var(--muted); border: 0; }
+  .crumbs a:hover { color: var(--accent-ink); }
+  .crumbs span[aria-current] { color: var(--ink); }
+
+  .r-hero { margin: 26px 0 0; }
+  .r-hero h1 { margin: 16px 0 14px; max-width: 18ch; }
+  .chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 20px; }
+
+  .prose-block { margin-top: 64px; }
+  .prose-block h2 { margin-bottom: 10px; scroll-margin-top: 90px; }
+  .body-copy p { color: var(--body); margin-top: 12px; max-width: 68ch; }
+  .body-copy b { color: var(--ink); }
+
+  .leak-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-top: 20px;
+  }
+  .leak-card {
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    padding: 16px 18px;
+  }
+  .l-k { font-size: 10px; letter-spacing: 0.14em; color: var(--accent-ink); font-weight: 600; }
+  .leak-card p { font-size: 13.5px; color: var(--body); margin-top: 8px; line-height: 1.6; }
+
+  .callout { margin-top: 20px; }
+  .callout .eyebrow { display: block; margin-bottom: 8px; }
+
+  .page-foot {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .page-foot a { color: var(--muted); border: 0; }
+  .page-foot a:hover { color: var(--accent-ink); }
+
+  @media (max-width: 800px) {
+    .leak-grid { grid-template-columns: 1fr; }
+  }
+</style>

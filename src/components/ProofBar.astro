@@ -1,0 +1,49 @@
+---
+/**
+ * Four proof figures. Values count up once on first view (600ms), skipped
+ * under reduced motion. The visible value is server-rendered, so no-JS
+ * visitors and crawlers see the real numbers.
+ */
+const items = [
+  { value: '3.94', suffix: '/4.0', label: 'CGPA, through 5th semester' },
+  { value: '6', suffix: '', label: 'public models on Hugging Face' },
+  { value: '2 + 2', suffix: '', label: 'internships + job simulations' },
+  { value: '1', suffix: '', label: 'research manuscript in progress' },
+] as const;
+---
+
+<div class="proof" role="list" aria-label="Key numbers">
+  {items.map((item) => (
+    <div class="proof-cell" role="listitem">
+      <div class="n">
+        <span class="count" data-count={item.value}>{item.value}</span>{item.suffix && <span class="suffix">{item.suffix}</span>}
+      </div>
+      <div class="l">{item.label}</div>
+    </div>
+  ))}
+</div>
+
+<style>
+  .proof {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1px;
+    background: var(--line);
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    overflow: hidden;
+    margin-top: 44px;
+  }
+  .proof-cell { background: var(--card); padding: 16px 18px; }
+  .n {
+    font: 600 20px/1.2 var(--mono);
+    color: var(--ink);
+    font-variant-numeric: tabular-nums;
+    min-height: 24px;
+  }
+  .suffix { font-size: 13px; color: var(--muted); }
+  .l { font-size: 12.5px; color: var(--muted); margin-top: 4px; line-height: 1.45; }
+  @media (max-width: 720px) {
+    .proof { grid-template-columns: 1fr 1fr; }
+  }
+</style>

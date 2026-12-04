@@ -1,0 +1,24 @@
+# ---- secrets: never commit a token, ever ----
+.env
+.env.*
+.npmrc
+*.pem
+*.key
+
+# build output
+dist/
+dist-preview/
+.astro/
+
+# dependencies
+node_modules/
+
+# local QA / tooling
+*.mjs
+!astro.config.mjs
+!astro.config.preview.mjs
+playwright-report/
+test-results/
+
+# OS
+.DS_Store

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://syeda-duaa.github.io/portfolio/sitemap-index.xml

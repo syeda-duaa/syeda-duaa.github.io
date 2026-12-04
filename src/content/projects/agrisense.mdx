@@ -1,0 +1,184 @@
+---
+title: "Will this crop grow here? Ask NASA's climate data."
+kicker: "03 · NASA Space Apps Challenge 2026 · Team AEONIX"
+stack: "CrewAI multi-agent system · NASA POWER API · Flet · Ollama on a free Kaggle GPU"
+summary: "A desktop app that answers crop-suitability questions with real NASA climate data. I built the data layer: fetching NASA POWER daily agroclimatology and cleaning it so the agents reason over trustworthy inputs."
+order: 3
+repo: "https://github.com/Huzaifah-Imran/AgriSense"
+toc:
+  - id: what-it-does
+    label: What it does
+  - id: my-role
+    label: My role
+  - id: architecture
+    label: Architecture
+  - id: nasa-parameters
+    label: NASA parameters
+    label_short: Params
+  - id: zero-cost
+    label: The $0 stack
+  - id: disclaimer
+    label: Disclaimer
+---
+
+<div class="disclosure">
+  <span class="chip">Team AEONIX</span>
+  <span class="chip">Repo owner: Huzaifah Imran</span>
+  <span class="chip">My role: data fetching &amp; cleaning</span>
+</div>
+
+<div class="body-copy prose" id="what-it-does">
+
+## What it does
+
+Enter a place and a crop; a crew of AI agents geocodes the location, pulls daily **NASA POWER agroclimatology** — temperature, rainfall, solar radiation, soil moisture — and returns a suitability verdict with alternative crops, while a live feed shows every agent's reasoning in real time.
+
+Two modes: a structured **Crop Analysis** (location + crop + a 1–365 day window) and a free-form **Custom Query**. The crew has an Agricultural Research Manager, a Location Finder that geocodes via Nominatim, and a Climate Data Analyst that calls NASA POWER.
+
+Runs on a hosted model or a self-hosted Ollama backend tunneled from a free Kaggle GPU — the whole stack can cost **$0**.
+
+</div>
+
+<div class="prose" id="my-role">
+
+## My role
+
+<div class="role-callout">
+  <span class="rc-label">My part was the data layer</span>
+  <p>Fetching the daily NASA POWER climate data and cleaning it — turning <code>-999</code> missing-value sentinels into proper NaNs and normalizing dates to a consistent format — so the agents reason over trustworthy inputs. <b>Team build with Huzaifah Imran (repo owner) and team AEONIX.</b></p>
+</div>
+
+<div class="body-copy">
+
+To be precise about the boundary: I did not build the UI or the agent orchestration. The value of the data layer is that a NASA POWER response is not clean by default — bad days come back as `-999` sentinels, and date columns arrive in formats that break joins. Left untreated, those propagate into verdicts as if they were real measurements.
+
+</div>
+
+</div>
+
+<div class="prose" id="architecture">
+
+## Architecture
+
+<figure class="arch-fig">
+  <svg viewBox="0 0 820 380" role="img" aria-labelledby="arch-title arch-desc" preserveAspectRatio="xMidYMid meet">
+    <title id="arch-title">AgriSense architecture</title>
+    <desc id="arch-desc">A Flet desktop UI sends requests to a CrewAI crew with three agents: Agricultural Research Manager, Location Finder, and Climate Data Analyst. The Location Finder uses Nominatim geocoding; the Climate Data Analyst uses the NASA POWER API. The crew is driven by an LLM backend — either Google AI Studio or a self-hosted Ollama instance on a free Kaggle GPU.</desc>
+    <defs>
+      <marker id="a2" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+        <path d="M0,0 L8,4 L0,8 Z" fill="#5B6472" />
+      </marker>
+    </defs>
+    <rect x="20" y="140" width="170" height="100" rx="12" fill="#FFFFFF" stroke="#E7E2D8" stroke-width="1.5"/>
+    <text x="40" y="175" font-family="JetBrains Mono Variable, monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#0A5A50">FLET UI</text>
+    <text x="40" y="199" font-family="Inter Variable, sans-serif" font-size="13" fill="#16181D">Crop analysis ·</text>
+    <text x="40" y="217" font-family="Inter Variable, sans-serif" font-size="13" fill="#16181D">custom query</text>
+
+    <line x1="196" y1="190" x2="252" y2="190" stroke="#5B6472" stroke-width="1.5" marker-end="url(#a2)"/>
+    <rect x="258" y="40" width="320" height="300" rx="14" fill="#FAF8F4" stroke="#D9D2C2" stroke-width="1.5" stroke-dasharray="5 4"/>
+    <text x="278" y="68" font-family="JetBrains Mono Variable, monospace" font-size="11" font-weight="600" letter-spacing="1.2" fill="#0A5A50">CREWAI CREW</text>
+
+    <rect x="278" y="84" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#E7E2D8"/>
+    <text x="294" y="108" font-family="Inter Variable, sans-serif" font-size="13" font-weight="600" fill="#16181D">Agricultural Research Manager</text>
+    <text x="294" y="126" font-family="Inter Variable, sans-serif" font-size="11.5" fill="#5B6472">plans tasks, writes the verdict</text>
+
+    <rect x="278" y="152" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#E7E2D8"/>
+    <text x="294" y="176" font-family="Inter Variable, sans-serif" font-size="13" font-weight="600" fill="#16181D">Location Finder</text>
+    <text x="294" y="194" font-family="Inter Variable, sans-serif" font-size="11.5" fill="#5B6472">geocodes the place name</text>
+
+    <rect x="278" y="220" width="280" height="56" rx="10" fill="#FFFFFF" stroke="#E7E2D8"/>
+    <text x="294" y="244" font-family="Inter Variable, sans-serif" font-size="13" font-weight="600" fill="#16181D">Climate Data Analyst</text>
+    <text x="294" y="262" font-family="Inter Variable, sans-serif" font-size="11.5" fill="#5B6472">fetches + cleans NASA POWER daily data</text>
+
+    <text x="278" y="308" font-family="JetBrains Mono Variable, monospace" font-size="10.5" fill="#5B6472">my contribution: the fetch + clean tool</text>
+    <line x1="278" y1="314" x2="476" y2="314" stroke="#0E7568" stroke-width="1.5"/>
+    <line x1="584" y1="180" x2="626" y2="120" stroke="#5B6472" stroke-width="1.5" marker-end="url(#a2)"/>
+    <line x1="584" y1="248" x2="626" y2="268" stroke="#5B6472" stroke-width="1.5" marker-end="url(#a2)"/>
+
+    <rect x="630" y="84" width="172" height="64" rx="10" fill="#FFFFFF" stroke="#E7E2D8"/>
+    <text x="646" y="109" font-family="JetBrains Mono Variable, monospace" font-size="10.5" font-weight="600" fill="#0A5A50">NOMINATIM</text>
+    <text x="646" y="128" font-family="Inter Variable, sans-serif" font-size="12" fill="#16181D">geocoding (geopy)</text>
+
+    <rect x="630" y="236" width="172" height="64" rx="10" fill="#FFFFFF" stroke="#E7E2D8"/>
+    <text x="646" y="261" font-family="JetBrains Mono Variable, monospace" font-size="10.5" font-weight="600" fill="#0A5A50">NASA POWER</text>
+    <text x="646" y="280" font-family="Inter Variable, sans-serif" font-size="12" fill="#16181D">daily agroclimatology</text>
+
+    <rect x="20" y="290" width="170" height="70" rx="12" fill="#EDF4F2" stroke="#CFE3DE" stroke-width="1.5"/>
+    <text x="40" y="318" font-family="JetBrains Mono Variable, monospace" font-size="10.5" font-weight="600" letter-spacing="1.2" fill="#0A5A50">LLM BACKEND</text>
+    <text x="40" y="338" font-family="Inter Variable, sans-serif" font-size="12" fill="#16181D">Google AI Studio ·</text>
+    <text x="40" y="353" font-family="Inter Variable, sans-serif" font-size="12" fill="#16181D">Ollama on Kaggle GPU</text>
+    <line x1="196" y1="325" x2="252" y2="240" stroke="#5B6472" stroke-width="1.5" marker-end="url(#a2)"/>
+  </svg>
+  <figcaption class="mono">UI → CrewAI crew → tools → LLM backend. The green underline marks the layer I built.</figcaption>
+</figure>
+
+</div>
+
+<div class="prose" id="nasa-parameters">
+
+## NASA parameters
+
+<div class="body-copy">
+
+Daily community **AG** variables requested from NASA POWER:
+
+</div>
+
+<div class="table-wrap">
+  <table>
+    <caption class="sr-only">NASA POWER parameters used by AgriSense</caption>
+    <thead>
+      <tr><th>Parameter</th><th>Meaning</th></tr>
+    </thead>
+    <tbody>
+      <tr><td><code>T2M</code></td><td>Temperature at 2 m</td></tr>
+      <tr><td><code>T2M_MAX</code></td><td>Maximum temperature at 2 m</td></tr>
+      <tr><td><code>T2M_MIN</code></td><td>Minimum temperature at 2 m</td></tr>
+      <tr><td><code>RH2M</code></td><td>Relative humidity at 2 m</td></tr>
+      <tr><td><code>PRECTOTCORR</code></td><td>Precipitation, corrected</td></tr>
+      <tr><td><code>ALLSKY_SFC_SW_DWN</code></td><td>All-sky surface shortwave downward irradiance</td></tr>
+      <tr><td><code>WS2M</code></td><td>Wind speed at 2 m</td></tr>
+      <tr><td><code>T2MDEW</code></td><td>Dew point at 2 m</td></tr>
+      <tr><td><code>GWETTOP</code></td><td>Surface soil wetness</td></tr>
+      <tr><td><code>GWETROOT</code></td><td>Root-zone soil wetness</td></tr>
+      <tr><td><code>GWETPROF</code></td><td>Profile soil wetness</td></tr>
+    </tbody>
+  </table>
+</div>
+
+<p class="src-line mono">Source: <a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA POWER ↗</a> — parameters as configured in the <a href="https://github.com/Huzaifah-Imran/AgriSense#readme" target="_blank" rel="noopener noreferrer">team repo ↗</a></p>
+
+</div>
+
+<div class="prose" id="zero-cost">
+
+## The $0 stack
+
+<div class="body-copy">
+
+The full stack can run at **$0**: a free Kaggle GPU hosting Ollama, tunneled to the desktop app via Pinggy. Alternatively, point it at Google AI Studio with an API key. That choice matters for a student team in Pakistan — it means the project runs for anyone who wants to try it, not just whoever has credits.
+
+</div>
+
+</div>
+
+<div class="prose" id="disclaimer">
+
+## Disclaimer
+
+<blockquote>
+Decision-support aid, not a substitute for agronomic expertise or soil testing.
+</blockquote>
+
+<div class="body-copy">
+
+Shipped in the repo, verbatim, because an AI crop advisor that isn't explicit about its limits is a liability to the farmer using it.
+
+</div>
+
+<div class="linkrow artifact-links">
+  <a href="https://github.com/Huzaifah-Imran/AgriSense" target="_blank" rel="noopener noreferrer">TEAM REPO ↗</a>
+  <a href="https://power.larc.nasa.gov/" target="_blank" rel="noopener noreferrer">NASA POWER ↗</a>
+</div>
+
+</div>

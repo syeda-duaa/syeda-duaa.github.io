@@ -1,0 +1,202 @@
+---
+title: "The one-line bug that quietly halved my model"
+kicker: "01 · Applied ML · Solo build"
+stack: "IEEE-CIS · LightGBM · SHAP · FastAPI · Docker · MLflow · pytest"
+summary: "A production-style fraud detector on the IEEE-CIS dataset. The interesting part isn't the model — it's the early-stopping bug that hid half its performance, and the cost analysis that decides the threshold."
+order: 1
+repo: "https://github.com/syeda-duaa/fraud-detection"
+toc:
+  - id: problem
+    label: The problem
+  - id: bug
+    label: The bug
+  - id: fix
+    label: The fix
+  - id: threshold
+    label: What threshold?
+  - id: shap
+    label: What drives the model
+  - id: serving
+    label: Serving
+  - id: limitations
+    label: Limitations
+  - id: artifacts
+    label: Artifacts
+---
+
+import { Image } from 'astro:assets';
+import CostSlider from '../../components/CostSlider.astro';
+import Chip from '../../components/Chip.astro';
+import shapSummary from '../../assets/img/shap/shap_summary.png';
+import shapBar from '../../assets/img/shap/shap_importance_bar.png';
+import shapSingle from '../../assets/img/shap/shap_single_transaction.png';
+
+<div class="metrics-strip">
+  <a class="mpill" href="https://github.com/syeda-duaa/fraud-detection#readme" target="_blank" rel="noopener noreferrer">AUC-PR 0.5216 <span aria-hidden="true">↗</span><span class="sr-only">source: repo README</span></a>
+  <a class="mpill" href="https://github.com/syeda-duaa/fraud-detection#readme" target="_blank" rel="noopener noreferrer">AUC-ROC 0.9079 <span aria-hidden="true">↗</span><span class="sr-only">source: repo README</span></a>
+  <a class="mpill" href="https://github.com/syeda-duaa/fraud-detection#readme" target="_blank" rel="noopener noreferrer">best round 288 <span aria-hidden="true">↗</span><span class="sr-only">source: repo README</span></a>
+  <a class="mpill" href="https://github.com/syeda-duaa/fraud-detection#readme" target="_blank" rel="noopener noreferrer">439 features <span aria-hidden="true">↗</span><span class="sr-only">source: repo README</span></a>
+</div>
+
+<div class="body-copy prose" id="problem">
+
+## The problem
+
+Fraud detection on the IEEE-CIS dataset is an imbalanced-classification problem with two traps built in. The first is the metric: only about **3.5% of transactions are fraud**, so AUC-ROC is flattered by the masses of easy true negatives. AUC-PR is the honest lens, and it's the one I optimized.
+
+The second trap is the split. A random train/validation split lets the model see transactions from "the future" relative to what it's being tested on — that inflates validation scores in a way that never holds up on incoming data. So the split is **time-based**: sort by `TransactionDT`, train on the first 80%, validate on the last 20%.
+
+The dataset has **439 features** after merging transactions and identity. The model is LightGBM, tracked in MLflow, tested with pytest.
+
+</div>
+
+<div class="prose" id="bug">
+
+## The bug
+
+<div class="body-copy">
+
+My first honest run reported **AUC-PR 0.2538**. That number didn't fit what I knew a LightGBM model should do on this dataset, so I went digging — and the logs looked healthy, which is exactly what made it dangerous.
+
+The cause: I had set `eval_metric="auc"` in `.fit()` but never set `metric` in the LightGBM params. LightGBM tracked both AUC and logloss under the hood, and **early stopping picked the best iteration by logloss, not AUC**. Training stopped at round 1, every time. Logloss looked great. The model had barely trained.
+
+</div>
+
+<ol class="bug-timeline">
+  <li>
+    <span class="step mono">01 · DISCOVERY</span>
+    <p>Suspiciously low AUC-PR at 0.2538 — a number that didn't match what the data or the model class should produce.</p>
+  </li>
+  <li>
+    <span class="step mono">02 · DIAGNOSIS</span>
+    <p>Early stopping was tracking logloss while I optimized and reported AUC. It was selecting iteration 1 as "best".</p>
+  </li>
+  <li>
+    <span class="step mono">03 · FIX</span>
+    <p>One parameter: <code>metric="auc"</code> in the LightGBM params, so early stopping and reporting agree.</p>
+  </li>
+  <li>
+    <span class="step mono">04 · VERIFICATION</span>
+    <p>Best iteration moved to round 288. AUC-PR 0.5216, AUC-ROC 0.9079. Cost analysis and tests re-run on the fixed model.</p>
+  </li>
+</ol>
+
+</div>
+
+<div class="prose" id="fix">
+
+## The fix
+
+<div class="body-copy">
+
+Setting `metric="auc"` in the params moved the best iteration to **round 288** and AUC-PR to **0.5216** — more than double, from a one-line change. AUC-ROC came in at **0.9079**.
+
+The takeaway I keep from this project: a model that looks healthy in the logs and performs at half its potential is worse than a model that visibly fails, because nothing prompts you to look.
+
+</div>
+
+</div>
+
+<div id="threshold">
+
+## What threshold?
+
+The model outputs a probability. Whether that probability becomes "block this transaction" is a **business decision**, not a modeling one — it depends on what a missed fraud costs relative to a false alarm.
+
+I computed the cost-minimizing threshold under four real cost assumptions. Because the optimizer responds to the *ratio* of costs, not their absolute values, two scenarios with identical 10:1 ratios landed on identical thresholds — which is itself a useful check.
+
+</div>
+
+<CostSlider />
+
+<div class="prose" id="shap">
+
+## What drives the model
+
+<div class="body-copy">
+
+SHAP shows the single most important feature in the entire 439-column model is **`card1_amt_mean`** — a custom aggregate (average transaction amount per card) built during feature engineering — ranked above every one of Vesta's own anonymized features. **`card1_txn_count`** and **`day`**, also engineered, placed in the top 10. This is a directly measurable case where feature engineering outperformed the dataset's built-in signals.
+
+The limitation worth stating plainly: most of Vesta's raw features (`C13`, `V70`, `C14`, and so on) are anonymized, so their SHAP importance can be ranked but not explained in real-world terms. That's a constraint of the dataset, not of the analysis.
+
+</div>
+
+<figure class="chart">
+  <Image src={shapSummary} alt="SHAP summary plot: beeswarm of feature effects across transactions. card1_amt_mean appears at the top with the widest spread of impact." widths={[600, 1200]} sizes="(max-width: 900px) 100vw, 700px" loading="lazy" />
+  <figcaption class="mono">SHAP summary — top row is <code>card1_amt_mean</code>, engineered. Source: <a href="https://github.com/syeda-duaa/fraud-detection/tree/main/models" target="_blank" rel="noopener noreferrer">fraud-detection repo ↗</a></figcaption>
+</figure>
+
+<figure class="chart">
+  <Image src={shapBar} alt="SHAP bar chart of mean absolute feature importance, ranked, with engineered aggregates at the top." widths={[600, 1200]} sizes="(max-width: 900px) 100vw, 700px" loading="lazy" />
+  <figcaption class="mono">Mean absolute importance, ranked — the engineered aggregates sit at the top.</figcaption>
+</figure>
+
+<figure class="chart chart--wide">
+  <Image src={shapSingle} alt="SHAP force plot for a single high-risk transaction: red arrows push the prediction higher, blue arrows push it lower." widths={[900, 1800]} sizes="(max-width: 900px) 100vw, 700px" loading="lazy" />
+  <figcaption class="mono">One transaction, feature by feature — red pushes the fraud probability up, blue pushes it down. Wider than tall by nature; open the plot to zoom.</figcaption>
+</figure>
+
+<p class="src-line mono">All three plots are real outputs from this repo's <code>src/models/explain.py</code> — not mockups.</p>
+
+</div>
+
+<div class="prose" id="serving">
+
+## Serving
+
+<div class="body-copy">
+
+The model is served with **FastAPI**, containerized with **Docker**, tracked in **MLflow**, and covered by pytest unit tests. The API loads a card-level reference table and the exact training feature schema at startup, so it can build a full model-compatible row from a partial incoming request — missing fields become `NaN`, which LightGBM handles natively, instead of crashing on a shape mismatch.
+
+Partial requests are a real-world convenience, but they are also the documented limitation below.
+
+</div>
+
+</div>
+
+<div class="prose" id="limitations">
+
+## Limitations
+
+<blockquote>
+Documented, not hidden: partial API requests leave ~430 features as NaN (LightGBM handles them natively). A real deployment needs the full transaction payload from the processor.
+</blockquote>
+
+<div class="body-copy">
+
+Other honest caveats: Vesta's anonymized columns can be ranked but not interpreted; the cost analysis assumes the four ratios I evaluated are representative; and the time-based split protects against temporal leakage but still validates on one historical window.
+
+</div>
+
+</div>
+
+<div class="prose" id="artifacts">
+
+## Artifacts
+
+Every number on this page traces back to one of these files.
+
+<div class="artifact-grid">
+  <a class="artifact" href="https://github.com/syeda-duaa/fraud-detection" target="_blank" rel="noopener noreferrer">
+    <span class="a-k mono">REPO</span>
+    <span class="a-t">Full pipeline, API, tests, Dockerfile</span>
+    <span class="a-x mono">github.com/syeda-duaa/fraud-detection ↗</span>
+  </a>
+  <a class="artifact" href="https://github.com/syeda-duaa/fraud-detection/tree/main/models" target="_blank" rel="noopener noreferrer">
+    <span class="a-k mono">SHAP PLOTS</span>
+    <span class="a-t">Explainability outputs, tracked in the repo</span>
+    <span class="a-x mono">models/explainability/ ↗</span>
+  </a>
+  <a class="artifact" href="https://github.com/syeda-duaa/fraud-detection/blob/main/cost_sensitivity_results.csv" target="_blank" rel="noopener noreferrer">
+    <span class="a-k mono">COST CSV</span>
+    <span class="a-t">Four real scenarios behind the slider</span>
+    <span class="a-x mono">cost_sensitivity_results.csv ↗</span>
+  </a>
+  <a class="artifact" href="https://github.com/syeda-duaa/fraud-detection/blob/main/Dockerfile" target="_blank" rel="noopener noreferrer">
+    <span class="a-k mono">DOCKERFILE</span>
+    <span class="a-t">One-command reproduction of the API</span>
+    <span class="a-x mono">Dockerfile ↗</span>
+  </a>
+</div>
+
+</div>

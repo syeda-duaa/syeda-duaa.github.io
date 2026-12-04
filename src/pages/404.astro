@@ -1,0 +1,52 @@
+---
+import Base from '../layouts/Base.astro';
+import Button from '../components/Button.astro';
+import { withBase } from '../data/site';
+
+---
+
+<Base
+  title="404 — This page leaked out of the dataset | Syeda Dua Bukhari"
+  description="Page not found."
+  path="/404"
+  noindex
+>
+  <main id="main" class="nf-main">
+    <div class="nf-card card">
+      <p class="eyebrow">404 · Not found</p>
+      <h1>This page leaked out of the dataset.</h1>
+      <p class="nf-body">
+        No training examples for this URL. Unlike my models, I won't pretend it exists.
+      </p>
+      <div class="nf-actions">
+        <Button href={withBase('/')}>Back to the work ↑</Button>
+        <Button href={withBase('/contact')} variant="ghost">Tell me what broke</Button>
+      </div>
+      <p class="nf-note mono">error_code: 404 · loss: undefined · best_iteration: none</p>
+    </div>
+  </main>
+</Base>
+
+<style>
+  .nf-main {
+    min-height: 100dvh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 40px 20px;
+  }
+  .nf-card { max-width: 620px; padding: 48px; }
+  .nf-card h1 { font-size: clamp(30px, 5vw, 46px); margin: 16px 0 16px; max-width: 18ch; }
+  .nf-body { color: var(--muted); max-width: 46ch; }
+  .nf-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 30px; }
+  .nf-note {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 34px;
+    padding-top: 16px;
+    border-top: 1px solid var(--line);
+  }
+  @media (max-width: 560px) {
+    .nf-card { padding: 30px 22px; }
+  }
+</style>

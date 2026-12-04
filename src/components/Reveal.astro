@@ -1,0 +1,17 @@
+---
+/**
+ * Scroll-reveal wrapper. Gated on `html.js` so no-JS visitors see everything.
+ * The observer lives in src/scripts/motion.ts.
+ */
+interface Props {
+  as?: string;
+  delay?: number;
+  class?: string;
+}
+const { as = 'div', delay = 0, class: className = '' } = Astro.props;
+const Tag = as as 'div';
+---
+
+<Tag class:list={['reveal', className]} style={delay ? `--reveal-delay:${delay}ms` : undefined}>
+  <slot />
+</Tag>

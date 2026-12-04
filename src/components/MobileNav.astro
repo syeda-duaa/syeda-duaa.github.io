@@ -1,0 +1,438 @@
+---
+/**
+ * The site's navigation, as a sidebar on every screen size.
+ *
+ * Desktop (≥1024px): a fixed left sidebar. Collapsible to a slim icon rail.
+ *   - expanded: 268px
+ *   - collapsed: 64px
+ *   State is persisted in localStorage and applied pre-paint by the inline
+ *   script in Base.astro (no flash of the wrong state).
+ *
+ * Mobile (<1024px): an off-canvas drawer opened by the fixed hamburger.
+ *
+ * "On this page" links are enhanced from the desktop rail's sections, so any
+ * page that renders <Rail> also gets its section links here (hidden on pages
+ * without sections / on mobile, where the page is short enough to scroll).
+ */
+import { NAV, LINKS, SITE, withBase } from '../data/site';
+
+interface Props {
+  /** In-page sections for the "On this page" list (case studies, research…). */
+  sections?: { id: string; label: string }[];
+  /** Current route path (without base), for aria-current on the top-level nav. */
+  current?: string;
+}
+
+const { sections = [], current = '' } = Astro.props;
+const isCurrent = (href: string) =>
+  href === current ||
+  (current === '/' && href === '/#work') ||
+  (current.startsWith('/work') && href === '/#work');
+
+const cvHref = withBase('/Syeda_Dua_Bukhari_CV.pdf');
+const socials = [
+  { label: 'GitHub', short: 'GH', href: LINKS.github },
+  { label: 'Hugging Face', short: 'HF', href: LINKS.huggingface },
+  { label: 'LinkedIn', short: 'IN', href: LINKS.linkedin },
+  { label: 'Medium', short: 'MD', href: LINKS.medium },
+];
+---
+
+<aside id="site-sidebar" class="sb" aria-label="Site navigation">
+  <div class="sb-head">
+    <a class="brand" href={withBase('/')}>
+      <span class="avatar-mark" aria-hidden="true">D.</span>
+      <span class="brand-text">
+        <span class="name">Syeda Dua Bukhari</span>
+        <span class="tag">{SITE.tagline}</span>
+      </span>
+    </a>
+    <button
+      type="button"
+      class="sb-close"
+      aria-controls="site-sidebar"
+      aria-expanded="true"
+      aria-label="Hide sidebar"
+      title="Hide sidebar"
+    >
+      <span class="icon" aria-hidden="true">⌃</span>
+    </button>
+  </div>
+
+  <nav class="sb-nav" aria-label="Sections">
+    {NAV.map((item) => (
+      <a
+        href={item.href.startsWith('/#') ? `${withBase('/')}#${item.href.split('#')[1]}` : withBase(item.href)}
+        class:list={['sb-link', isCurrent(item.href) && 'active']}
+        aria-current={isCurrent(item.href) ? 'page' : undefined}
+        data-label={item.label}
+        aria-label={item.label}
+        title={item.label}
+      >
+        <span class="bullet" aria-hidden="true">·</span>
+        <span class="link-text">{item.label}</span>
+      </a>
+    ))}
+  </nav>
+
+  {sections.length > 0 && (
+    <div class="sb-sections" id="sb-sections">
+      <p class="sb-sections-title">On this page</p>
+      <div class="sb-sections-list">
+        {sections.map((s) => (
+          <a href={`#${s.id}`} class="sublink" data-spy={`#${s.id}`}>{s.label}</a>
+        ))}
+      </div>
+    </div>
+  )}
+
+  <div class="sb-foot">
+    <div class="socials">
+      {socials.map((s) => (
+        <a
+          href={s.href}
+          target="_blank"
+          rel="noopener noreferrer"
+          data-label={s.label}
+          aria-label={s.label}
+          title={s.label}
+        >
+          <span class="social-full">{s.label}</span>
+          <span class="social-short" aria-hidden="true">{s.short}</span>
+          <span aria-hidden="true">↗</span>
+        </a>
+      ))}
+    </div>
+    <a class="cv-btn" href={cvHref} aria-label="Download CV (PDF)" title="Download CV (PDF)">
+      <span class="link-text">Download CV ↓</span>
+      <span class="cv-short" aria-hidden="true">CV</span>
+    </a>
+  </div>
+</aside>
+
+<div class="sb-backdrop" data-sb-backdrop aria-hidden="true"></div>
+
+<button type="button" class="sb-fab" data-sb-open aria-controls="site-sidebar" aria-expanded="false" aria-label="Open menu">
+  <span aria-hidden="true"></span>
+</button>
+
+<style>
+  /* ---------------- shell ---------------- */
+
+  .sb {
+    position: fixed;
+    inset: 0 auto 0 0;
+    width: 268px;
+    z-index: 80;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: 24px;
+    background: var(--card);
+    border-right: 1px solid var(--line);
+    padding: 22px 18px 22px;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    transition: width 0.2s var(--ease), transform 0.24s var(--ease);
+    color: var(--ink);
+  }
+
+  .sb-head {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+    gap: 8px;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    border: 0;
+    min-width: 0;
+    flex: 1 1 auto;
+    padding-right: 4px;
+  }
+  .avatar-mark {
+    flex-shrink: 0;
+    width: 34px;
+    height: 34px;
+    border-radius: 9px;
+    display: grid;
+    place-items: center;
+    background: var(--accent-soft);
+    color: var(--accent-ink);
+    font-family: var(--serif);
+    font-weight: 700;
+    font-size: 17px;
+    border: 1px solid #cfe3de;
+  }
+  .brand-text { display: flex; flex-direction: column; min-width: 0; gap: 1px; }
+  .name {
+    font-family: var(--serif);
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.15;
+    color: var(--ink);
+    letter-spacing: -0.005em;
+    white-space: normal;
+    overflow-wrap: break-word;
+  }
+  .brand:hover .name { color: var(--accent-ink); }
+  .tag {
+    font: 500 10px/1.35 var(--mono);
+    color: var(--muted);
+    letter-spacing: 0.01em;
+    white-space: normal;
+  }
+
+  .sb-close {
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    border-radius: 8px;
+    border: 1px solid var(--line);
+    background: var(--paper);
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  }
+  .sb-close:hover { color: var(--accent-ink); border-color: var(--accent); background: var(--accent-soft); }
+  .sb-close .icon { font-size: 13px; line-height: 1; display: block; }
+
+  /* ---------------- primary nav ---------------- */
+
+  .sb-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin-top: 4px;
+  }
+  .sb-link {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-height: 38px;
+    padding: 8px 10px;
+    border: 0;
+    border-radius: 9px;
+    font: 600 12px/1.2 var(--mono);
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--muted);
+    position: relative;
+    transition: background 0.15s ease, color 0.15s ease;
+  }
+  .sb-link .bullet {
+    width: 16px;
+    text-align: center;
+    color: var(--line);
+    font-size: 18px;
+    line-height: 1;
+    flex-shrink: 0;
+    transition: color 0.15s ease;
+  }
+  .sb-link:hover { color: var(--ink); background: var(--paper); }
+  .sb-link.active,
+  .sb-link[aria-current='page'] {
+    color: var(--accent-ink);
+    background: var(--accent-soft);
+  }
+  .sb-link.active .bullet,
+  .sb-link[aria-current='page'] .bullet { color: var(--accent); }
+
+  /* ---------------- on this page ---------------- */
+
+  .sb-sections {
+    margin-top: 8px;
+    padding-top: 14px;
+    border-top: 1px solid var(--line);
+  }
+  .sb-sections-title {
+    font: 600 10px/1.4 var(--mono);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+  .sb-sections :global(.sublink) {
+    display: block;
+    font-size: 13px;
+    color: var(--muted);
+    border: 0;
+    padding: 6px 8px 6px 26px;
+    border-radius: 7px;
+    position: relative;
+    line-height: 1.4;
+  }
+  .sb-sections :global(.sublink)::before {
+    content: "";
+    position: absolute;
+    left: 10px;
+    top: 50%;
+    width: 6px;
+    height: 1px;
+    background: var(--line);
+    transition: width 0.15s ease, background 0.15s ease;
+  }
+  .sb-sections :global(.sublink:hover) { color: var(--ink); background: var(--paper); }
+  .sb-sections :global(.sublink.active) { color: var(--accent-ink); font-weight: 500; }
+  .sb-sections :global(.sublink.active)::before { width: 10px; background: var(--accent); }
+
+  /* ---------------- foot ---------------- */
+
+  .sb-foot { display: flex; flex-direction: column; gap: 12px; }
+  .socials { display: flex; flex-direction: column; gap: 1px; }
+  .socials a {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    min-height: 32px;
+    padding: 6px 10px;
+    border: 0;
+    border-radius: 8px;
+    font: 600 10.5px/1 var(--mono);
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    text-transform: uppercase;
+  }
+  .socials a:hover { color: var(--accent-ink); background: var(--paper); }
+  .socials a span[aria-hidden] { font-size: 9px; opacity: 0.7; }
+  .social-short { display: none; }
+
+  .cv-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    min-height: 40px;
+    padding: 10px 14px;
+    border-radius: 10px;
+    background: var(--accent);
+    color: #fff;
+    border: 1px solid var(--accent);
+    font-weight: 600;
+    font-size: 13px;
+    text-align: center;
+    transition: background 0.15s ease;
+  }
+  .cv-btn:hover { background: var(--accent-ink); color: #fff; }
+  .cv-short { display: none; font: 700 11px/1 var(--mono); letter-spacing: 0.04em; }
+
+  /* =========================================================
+     DESKTOP: collapsible sidebar
+     ========================================================= */
+
+  @media (min-width: 1024px) {
+    /* collapsed state: slim rail */
+    :global(html.sb-collapsed) .sb {
+      width: 64px;
+      padding-left: 10px;
+      padding-right: 10px;
+      overflow: visible;
+    }
+    :global(html.sb-collapsed) .brand-text,
+    :global(html.sb-collapsed) .sb-close .icon,
+    :global(html.sb-collapsed) .sb-link .link-text,
+    :global(html.sb-collapsed) .sb-sections,
+    :global(html.sb-collapsed) .socials .social-full,
+    :global(html.sb-collapsed) .socials a span[aria-hidden],
+    :global(html.sb-collapsed) .cv-btn .link-text {
+      display: none;
+    }
+    /* stack mark + toggle vertically so both fit inside the slim rail */
+    :global(html.sb-collapsed) .sb-head {
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 8px;
+    }
+    :global(html.sb-collapsed) .brand {
+      justify-content: center;
+      flex: 0 0 auto;
+      padding-right: 0;
+      width: 100%;
+    }
+    :global(html.sb-collapsed) .sb-close {
+      width: 34px;
+      height: 30px;
+      flex: 0 0 auto;
+    }
+    /* collapsed close button becomes "expand" (chevron flips via rotation) */
+    :global(html.sb-collapsed) .sb-close .icon { display: block; transform: rotate(180deg); }
+    :global(html.sb-collapsed) .sb-link {
+      justify-content: center;
+      padding: 8px 0;
+    }
+    :global(html.sb-collapsed) .sb-link .bullet { width: auto; }
+    :global(html.sb-collapsed) .socials a { justify-content: center; padding: 6px 0; }
+    :global(html.sb-collapsed) .social-short { display: inline; }
+    :global(html.sb-collapsed) .cv-btn { padding: 10px 0; }
+    :global(html.sb-collapsed) .cv-short { display: inline; }
+  }
+
+  /* =========================================================
+     MOBILE: off-canvas drawer
+     ========================================================= */
+
+  .sb-backdrop,
+  .sb-fab {
+    display: none;
+  }
+
+  @media (max-width: 1023px) {
+    .sb {
+      width: min(280px, 84vw);
+      transform: translateX(-102%);
+      box-shadow: none;
+      padding-top: 18px;
+    }
+    :global(html.sb-open) .sb {
+      transform: translateX(0);
+      box-shadow: 24px 0 60px -30px rgba(22, 24, 29, 0.45);
+    }
+    :global(html.sb-open) .sb-backdrop {
+      display: block;
+      position: fixed;
+      inset: 0;
+      z-index: 70;
+      background: rgba(22, 24, 29, 0.32);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+    .sb-close .icon { transform: none; }
+    .sb-fab {
+      display: grid;
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      z-index: 60;
+      width: 42px;
+      height: 42px;
+      place-items: center;
+      border-radius: 11px;
+      border: 1px solid var(--line);
+      background: var(--card);
+      color: var(--ink);
+      box-shadow: 0 6px 24px -14px rgba(22, 24, 29, 0.4);
+      cursor: pointer;
+    }
+    .sb-fab span { display: block; width: 16px; height: 1.5px; background: currentColor; position: relative; }
+    .sb-fab span::before,
+    .sb-fab span::after {
+      content: "";
+      position: absolute;
+      left: 0;
+      width: 16px;
+      height: 1.5px;
+      background: currentColor;
+    }
+    .sb-fab span::before { top: -5px; }
+    .sb-fab span::after { top: 5px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sb, .sb-link, .sb-close, .cv-btn, .socials a { transition: none; }
+  }
+</style>

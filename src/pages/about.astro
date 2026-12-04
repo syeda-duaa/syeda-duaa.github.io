@@ -1,0 +1,265 @@
+---
+import Base from '../layouts/Base.astro';
+import MobileNav from '../components/MobileNav.astro';
+import Button from '../components/Button.astro';
+import { withBase } from '../data/site';
+
+const sections = [
+  { id: 'bio', label: 'Bio' },
+  { id: 'education', label: 'Education' },
+  { id: 'skills', label: 'Skills' },
+  { id: 'beyond', label: 'Beyond code' },
+];
+
+const skills = [
+  {
+    group: 'ML & languages',
+    items: ['Python', 'PyTorch', 'TensorFlow', 'Keras', 'HF Transformers', 'scikit-learn', 'LightGBM', 'XGBoost', 'SHAP', 'LIME'],
+  },
+  {
+    group: 'Serving & tools',
+    items: ['FastAPI', 'Docker', 'Streamlit', 'Gradio', 'Flask', 'MLflow', 'pytest', 'Git/GitHub', 'Colab', 'Kaggle'],
+  },
+  {
+    group: 'Web & IoT',
+    items: ['HTML', 'CSS', 'JavaScript', 'ESP32', 'C++'],
+  },
+];
+---
+
+<Base
+  title="About — Syeda Dua Bukhari"
+  description="Final-year B.Sc. AI student at Gomal University's Institute of Computational Intelligence. ML engineering, NLP research, and the habit of finishing what starts in a notebook."
+  path="/about"
+>
+  <MobileNav current="/about" sections={sections} />
+  <div class="layout">
+
+    <main id="main">
+      <nav class="crumbs mono" aria-label="Breadcrumb">
+        <a href={withBase('/')}>Home</a>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page">About</span>
+      </nav>
+
+      <header class="a-head" id="top">
+        <div class="avatar-wrap">
+          <!-- TODO(asset): replace the monogram with photo.jpg when provided -->
+          <div class="avatar" aria-hidden="true">SD</div>
+        </div>
+        <div>
+          <p class="eyebrow">About</p>
+          <h1>The person behind the metrics.</h1>
+          <p class="lead">
+            Final-year AI undergrad, ML engineer and NLP researcher — in Dera Ismail Khan, Pakistan.
+          </p>
+        </div>
+      </header>
+
+      <section class="a-sec" id="bio">
+        <div class="body-copy">
+          <p>
+            I'm a final-year B.Sc. AI student at Gomal University's Institute of Computational Intelligence
+            (CGPA 3.94/4.0), and I finish what I start. Most student projects die in notebooks — mine get
+            APIs, Dockerfiles, tests and public demos.
+          </p>
+          <p>
+            My research is a three-stage transformer pipeline for automated code review, co-authored with
+            Bushra Javed and supervised by Jalil Abbas (manuscript in progress). My favourite part of that
+            project isn't the architecture — it's finding two data-leakage bugs in my own pipeline, cutting
+            them, and re-running everything across seeds. My scores went down. My trust in them went up.
+          </p>
+          <p>
+            I also build things people can use: a fraud-detection API with SHAP explainability, a
+            route-safety app for women commuters, and — with team AEONIX — an AI crop advisor powered by
+            NASA climate data.
+          </p>
+          <p>
+            Off the keyboard: I lead student teams, host events for 300–400 people, paint (award-winning,
+            occasionally) and play cricket for my department. Graduating 2027 — open to ML internships and
+            junior roles now.
+          </p>
+        </div>
+      </section>
+
+      <section class="a-sec" id="education">
+        <h2>Education</h2>
+        <ol class="edu-timeline">
+          <li>
+            <div class="when mono">2023 — 2027</div>
+            <div class="what">
+              <p class="t">B.Sc. Artificial Intelligence</p>
+              <p class="o">Gomal University, Institute of Computational Intelligence, D.I. Khan</p>
+              <p class="d mono">CGPA 3.94 / 4.0 — through 5th semester</p>
+            </div>
+          </li>
+          <li>
+            <div class="when mono">Pre-university</div>
+            <div class="what">
+              <p class="t">FSc &amp; Matriculation</p>
+              <p class="o">Saint Helen's School and College, D.I. Khan</p>
+              <p class="d mono">Matric ~94% · FSc ~88%</p>
+            </div>
+          </li>
+        </ol>
+      </section>
+
+      <section class="a-sec" id="skills">
+        <h2>Skills</h2>
+        {skills.map((g) => (
+          <div class="skill-group">
+            <h3 class="mono">{g.group}</h3>
+            <div class="chips">
+              {g.items.map((s) => <span class="chip">{s}</span>)}
+            </div>
+          </div>
+        ))}
+      </section>
+
+      <section class="a-sec" id="beyond">
+        <h2>Beyond code</h2>
+        <div class="beyond-grid">
+          <div class="beyond card">
+            <h3>Leadership</h3>
+            <ul>
+              <li><b>Disciplinary Head</b> — ERO Pakistan, DCIT Team, Gomal University (current)</li>
+              <li><b>Stage Secretary</b> — ICI Unity: hosted the welcome ceremony for 300–400 students</li>
+              <li><b>Organizer</b> — "Healthy Minds, Healthy Grades and Wellbeing" public health seminar</li>
+              <li><b>ERO webinars</b> — "AI Research" and "How Artificial Intelligence Is Reshaping Students"</li>
+            </ul>
+          </div>
+          <div class="beyond card">
+            <h3>Art &amp; sport</h3>
+            <ul>
+              <li><b>Art Achievement Award</b> — Art Unit D.I. Khan (Feb 2025), three exhibitions including a cultural fair</li>
+              <li><b>Cricket</b> — represented the ICT department at the Gomal University Inter-Departmental Tournament</li>
+              <li><b>Also</b> — dodgeball and badminton</li>
+            </ul>
+          </div>
+        </div>
+        <div class="ctarow">
+          <Button href={withBase('/contact')}>Get in touch</Button>
+          <Button href={withBase('/Syeda_Dua_Bukhari_CV.pdf')} variant="ghost" download>Download CV ↓</Button>
+        </div>
+      </section>
+
+      <footer class="page-foot mono">
+        <span>© 2026 Syeda Dua Bukhari</span>
+        <span>Built with Astro · no tracking</span>
+        <a href="#top">Back to top ↑</a>
+      </footer>
+    </main>
+  </div>
+</Base>
+
+<style>
+  .crumbs {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    font-size: 11.5px;
+    color: var(--muted);
+    letter-spacing: 0.04em;
+  }
+  .crumbs a { color: var(--muted); border: 0; }
+  .crumbs a:hover { color: var(--accent-ink); }
+  .crumbs span[aria-current] { color: var(--ink); }
+
+  .a-head {
+    display: grid;
+    grid-template-columns: 130px 1fr;
+    gap: 28px;
+    align-items: center;
+    margin-top: 26px;
+  }
+  .avatar {
+    width: 130px;
+    height: 130px;
+    border-radius: 50%;
+    border: 2px dashed #c9c2b2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font: 600 40px var(--serif);
+    color: var(--muted);
+    background: var(--card);
+  }
+  .a-head h1 { margin: 12px 0 10px; font-size: clamp(30px, 4vw, 46px); }
+
+  .a-sec { margin-top: 60px; }
+  .a-sec h2 { margin-bottom: 16px; scroll-margin-top: 90px; }
+  .body-copy p { color: var(--body); margin-top: 14px; max-width: 68ch; }
+  .body-copy p:first-child { margin-top: 0; }
+  .body-copy b { color: var(--ink); }
+
+  .edu-timeline { list-style: none; margin-top: 8px; }
+  .edu-timeline li {
+    display: grid;
+    grid-template-columns: 150px 1fr;
+    gap: 20px;
+    padding: 18px 0;
+    border-top: 1px solid var(--line);
+  }
+  .edu-timeline li:last-child { border-bottom: 1px solid var(--line); }
+  .when { font-size: 12.5px; color: var(--muted); padding-top: 3px; }
+  .what .t { font-weight: 600; font-size: 16px; color: var(--ink); }
+  .what .o { font-size: 14px; color: var(--muted); margin-top: 2px; }
+  .what .d { font-size: 12.5px; color: var(--accent-ink); margin-top: 6px; }
+
+  .skill-group { margin-top: 18px; }
+  .skill-group h3 {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--muted);
+    font-family: var(--mono);
+    font-weight: 600;
+  }
+  .chips { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+  .chips .chip {
+    background: var(--card);
+    color: var(--ink);
+    border: 1px solid var(--line);
+    text-transform: none;
+    letter-spacing: 0;
+    font: 400 12.5px/1.4 var(--mono);
+    padding: 6px 12px;
+  }
+
+  .beyond-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .beyond { padding: 22px 24px; }
+  .beyond h3 { font-size: 18px; margin-bottom: 10px; }
+  .beyond ul { list-style: none; }
+  .beyond li {
+    font-size: 14px;
+    color: var(--body);
+    padding: 8px 0;
+    border-top: 1px solid var(--line);
+    line-height: 1.55;
+  }
+  .beyond li:first-child { border-top: 0; padding-top: 0; }
+  .beyond li b { color: var(--ink); }
+
+  .ctarow { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+
+  .page-foot {
+    margin-top: 80px;
+    padding-top: 20px;
+    border-top: 1px solid var(--line);
+    font-size: 12px;
+    color: var(--muted);
+    display: flex;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  .page-foot a { color: var(--muted); border: 0; }
+  .page-foot a:hover { color: var(--accent-ink); }
+
+  @media (max-width: 760px) {
+    .a-head { grid-template-columns: 1fr; gap: 16px; }
+    .avatar { width: 96px; height: 96px; font-size: 30px; }
+    .beyond-grid { grid-template-columns: 1fr; }
+    .edu-timeline li { grid-template-columns: 1fr; gap: 6px; }
+  }
+</style>

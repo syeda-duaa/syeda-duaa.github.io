@@ -40,9 +40,44 @@ export const withBase = (path: string): string =>
 export const NAV = [
   { label: 'Work', href: '/#work' },
   { label: 'Research', href: '/research' },
+  { label: 'Tools', href: '/tools/' },
   { label: 'Credentials', href: '/credentials' },
   { label: 'About', href: '/about' },
   { label: 'Contact', href: '/contact' },
+] as const;
+
+/** Small utilities that live outside the Astro app, as static pages under /tools/. */
+export const TOOLS = [
+  {
+    name: 'GuardHer Pakistan',
+    href: '/tools/guardher/',
+    kind: 'case study',
+    blurb: 'Route-safety scoring for women commuters. 11 features, 3 routes ranked per trip.',
+  },
+  {
+    name: 'Weather lookup',
+    href: '/tools/weather/',
+    kind: 'live',
+    blurb: 'Current conditions for any city. Open-Meteo in the browser, no API key.',
+  },
+  {
+    name: 'Password generator',
+    href: '/tools/password-generator/',
+    kind: 'live',
+    blurb: 'Exact-length passwords from the OS CSPRNG. Entropy readout included.',
+  },
+  {
+    name: 'Chatroom',
+    href: '/tools/chatroom/',
+    kind: 'write-up',
+    blurb: 'Flask + Socket.IO broadcast room. Architecture and the limits it accepts.',
+  },
+  {
+    name: 'Voice assistant',
+    href: '/tools/voice-assistant/',
+    kind: 'write-up',
+    blurb: 'Speech in, action out. Where keyword dispatch breaks down.',
+  },
 ] as const;
 
 export interface ProjectLink {

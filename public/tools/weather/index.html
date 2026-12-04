@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Weather — Syeda Dua Bukhari</title>
+<meta name="description" content="Current conditions for any city. Open-Meteo data, geocoding on the client, no API key and no tracker." />
+<meta name="color-scheme" content="light" />
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%230f766e'/%3E%3Ctext x='16' y='23' font-family='Georgia,serif' font-size='17' font-weight='700' fill='%23fff' text-anchor='middle'%3ED%3C/text%3E%3C/svg%3E" />
+<style>
+  :root{
+    --paper:#faf9f6; --ink:#141413; --muted:#5d5c57; --line:#e3e1d9;
+    --teal:#0f766e; --warn:#9a3412; --card:#ffffff;
+    --mono:"JetBrains Mono",ui-monospace,"Cascadia Code",Consolas,monospace;
+    --serif:Georgia,"Times New Roman",serif;
+    --sans:"Inter",system-ui,-apple-system,"Segoe UI",sans-serif;
+  }
+  *{box-sizing:border-box}
+  html{-webkit-text-size-adjust:100%}
+  body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.6 var(--sans);
+       min-height:100vh;display:flex;flex-direction:column}
+  .wrap{width:100%;max-width:660px;margin:0 auto;padding:40px 22px 64px;flex:1}
+  header.top{display:flex;justify-content:space-between;align-items:baseline;
+    gap:16px;flex-wrap:wrap;margin-bottom:36px;
+    padding-bottom:14px;border-bottom:1px solid var(--line)}
+  .brand{font-family:var(--serif);font-size:17px;font-weight:700;letter-spacing:-.01em;
+    text-decoration:none;color:var(--ink)}
+  .brand span{color:var(--teal)}
+  .back{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.1em;
+    color:var(--muted);text-decoration:none}
+  .back:hover{color:var(--teal)}
+  .eyebrow{font-family:var(--mono);font-size:11px;text-transform:uppercase;letter-spacing:.13em;
+    color:var(--muted);margin:0 0 10px}
+  h1{font-family:var(--serif);font-size:clamp(28px,6vw,40px);line-height:1.1;
+     letter-spacing:-.02em;margin:0 0 12px;font-weight:600}
+  .lead{color:var(--muted);margin:0 0 26px;max-width:52ch}
+
+  form{display:flex;gap:8px;margin-bottom:8px}
+  label.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+  input[type=search]{flex:1;min-width:0;padding:12px 14px;font:16px var(--sans);color:var(--ink);
+    background:var(--card);border:1px solid var(--line);border-radius:8px}
+  input[type=search]:focus-visible{outline:2px solid var(--teal);outline-offset:1px;border-color:var(--teal)}
+  button{padding:12px 20px;font:600 15px var(--sans);color:#fff;background:var(--teal);
+    border:1px solid var(--teal);border-radius:8px;cursor:pointer}
+  button:hover{background:#0b5f58;border-color:#0b5f58}
+  button:focus-visible{outline:2px solid var(--ink);outline-offset:2px}
+  button[aria-busy=true]{opacity:.65;cursor:progress}
+
+  .msg{font-family:var(--mono);font-size:12.5px;min-height:1.4em;margin:6px 0 22px;color:var(--muted)}
+  .msg[data-kind=error]{color:var(--warn)}
+  .msg a{color:var(--teal)}
+
+  #result{display:none}
+  #result[data-show=true]{display:block;animation:fade .25s ease-out}
+  @keyframes fade{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+  @media (prefers-reduced-motion:reduce){
+    #result[data-show=true]{animation:none}
+    *{transition:none!important}
+  }
+
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:26px;margin-bottom:18px}
+  .place{display:flex;justify-content:space-between;align-items:flex-start;gap:14px;
+    margin-bottom:20px;flex-wrap:wrap}
+  .place h2{font-family:var(--serif);font-size:22px;margin:0;font-weight:600;letter-spacing:-.01em}
+  .place .sub{font-family:var(--mono);font-size:11.5px;color:var(--muted);margin-top:3px}
+  .dash{text-align:right}
+  .temp{font-family:var(--mono);font-size:46px;font-weight:500;line-height:1;
+    letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+  .cond{font-size:14px;color:var(--muted);margin-top:4px}
+
+  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:1px;
+    background:var(--line);border:1px solid var(--line);border-radius:8px;overflow:hidden}
+  .cell{background:var(--card);padding:13px 14px}
+  .cell .k{font-family:var(--mono);font-size:10px;text-transform:uppercase;letter-spacing:.09em;
+    color:var(--muted);display:block;margin-bottom:5px}
+  .cell .v{font-family:var(--mono);font-size:16px;font-variant-numeric:tabular-nums}
+
+  .meta{font-family:var(--mono);font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  .meta a{color:var(--teal)}
+
+  .note{border-left:3px solid var(--line);padding:2px 0 2px 14px;color:var(--muted);font-size:13.5px;
+    margin-top:22px}
+  .note strong{color:var(--ink);font-weight:600}
+
+  footer{border-top:1px solid var(--line);margin-top:40px;padding-top:16px;
+    font-family:var(--mono);font-size:11px;color:var(--muted);
+    display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap}
+  footer a{color:var(--muted)}
+  footer a:hover{color:var(--teal)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <a class="brand" href="https://syeda-duaa.github.io/">Syeda Dua Bukhari</a>
+    <a class="back" href="https://syeda-duaa.github.io/tools/">← tools</a>
+  </header>
+
+  <p class="eyebrow">Tool · weather</p>
+  <h1>Current conditions, any city.</h1>
+  <p class="lead">
+    Open-Meteo for weather, Open-Meteo geocoding for the city lookup. No API key, no
+    account, no tracker — the entire request happens in your browser.
+  </p>
+
+  <form id="f" role="search">
+    <label class="sr" for="q">City name</label>
+    <input id="q" type="search" placeholder="Karachi, Lahore, London…" autocomplete="off"
+           spellcheck="false" enterkeyhint="search" aria-describedby="msg" />
+    <button id="go" type="submit">Check</button>
+  </form>
+  <p class="msg" id="msg" role="status" aria-live="polite">Enter a city to begin.</p>
+
+  <section id="result" aria-labelledby="rn">
+    <div class="card">
+      <div class="place">
+        <div>
+          <h2 id="rn">—</h2>
+          <div class="sub" id="coords"></div>
+        </div>
+        <div class="dash">
+          <div class="temp" id="temp">—</div>
+          <div class="cond" id="cond"></div>
+        </div>
+      </div>
+      <div class="grid">
+        <div class="cell"><span class="k">Feels like</span><span class="v" id="feels">—</span></div>
+        <div class="cell"><span class="k">Humidity</span><span class="v" id="hum">—</span></div>
+        <div class="cell"><span class="k">Wind</span><span class="v" id="wind">—</span></div>
+        <div class="cell"><span class="k">Pressure</span><span class="v" id="pres">—</span></div>
+        <div class="cell"><span class="k">Daylight</span><span class="v" id="day">—</span></div>
+        <div class="cell"><span class="k">Updated</span><span class="v" id="upd">—</span></div>
+      </div>
+    </div>
+    <div class="meta">
+      <span id="src">—</span>
+      <span>times shown in the city's own timezone</span>
+    </div>
+  </section>
+
+  <p class="note">
+    <strong>Why the rewrite.</strong> The original version called WeatherAPI with the key
+    hard-coded in the page. Anyone could read it from source, and a free-tier key is rate-limited
+    per key, so one public visit can exhaust it. Open-Meteo needs no key at all, which removes
+    the problem instead of hiding it.
+  </p>
+
+  <footer>
+    <span>Data: <a href="https://open-meteo.com/" rel="noopener">Open-Meteo</a> (CC BY 4.0)</span>
+    <span><a href="https://github.com/syeda-duaa/weather--detection-simple" rel="noopener">source ↗</a></span>
+  </footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var GEO = 'https://geocoding-api.open-meteo.com/v1/search';
+  var MET = 'https://api.open-meteo.com/v1/forecast';
+  var form = document.getElementById('f');
+  var input = document.getElementById('q');
+  var btn = document.getElementById('go');
+  var msg = document.getElementById('msg');
+  var result = document.getElementById('result');
+  var lastRequest = 0;
+
+  var WMO = {
+    0: 'Clear sky', 1: 'Mainly clear', 2: 'Partly cloudy', 3: 'Overcast',
+    45: 'Fog', 48: 'Rime fog', 51: 'Light drizzle', 53: 'Drizzle', 55: 'Dense drizzle',
+    56: 'Freezing drizzle', 57: 'Freezing drizzle', 61: 'Light rain', 63: 'Rain',
+    65: 'Heavy rain', 66: 'Freezing rain', 67: 'Freezing rain', 71: 'Light snow',
+    73: 'Snow', 75: 'Heavy snow', 77: 'Snow grains', 80: 'Rain showers',
+    81: 'Rain showers', 82: 'Violent showers', 85: 'Snow showers', 86: 'Snow showers',
+    95: 'Thunderstorm', 96: 'Thunderstorm, hail', 99: 'Thunderstorm, hail'
+  };
+
+  function say(text, kind) {
+    msg.textContent = text;
+    if (kind) msg.setAttribute('data-kind', kind);
+    else msg.removeAttribute('data-kind');
+  }
+
+  function clock(iso) {
+    if (!iso) return '—';
+    // Open-Meteo returns local wall-clock time; show HH:MM only.
+    var m = String(iso).match(/T(\d{2}:\d{2})/);
+    return m ? m[1] : '—';
+  }
+
+  function busy(on) {
+    btn.setAttribute('aria-busy', on ? 'true' : 'false');
+    btn.disabled = on;
+    btn.textContent = on ? '…' : 'Check';
+  }
+
+  function show(data, place) {
+    document.getElementById('rn').textContent = place.name;
+    var parts = [place.admin1, place.country].filter(Boolean);
+    document.getElementById('coords').textContent =
+      parts.join(', ') + ' · ' + place.latitude.toFixed(2) + ', ' + place.longitude.toFixed(2);
+
+    var cur = data.current;
+    var u = data.current_units || {};
+    document.getElementById('temp').textContent = Math.round(cur.temperature_2m) + '°';
+    document.getElementById('cond').textContent = WMO[cur.weather_code] || 'Unknown';
+    document.getElementById('feels').textContent = Math.round(cur.apparent_temperature) + '°';
+    document.getElementById('hum').textContent = Math.round(cur.relative_humidity_2m) + '%';
+    document.getElementById('wind').textContent = Math.round(cur.wind_speed_10m) + ' ' + (u.wind_speed_10m || '');
+    document.getElementById('pres').textContent = Math.round(cur.pressure_msl) + ' ' + (u.pressure_msl || '');
+    document.getElementById('day').textContent = clock(data.daily.sunrise[0]) + '–' + clock(data.daily.sunset[0]);
+    document.getElementById('upd').textContent = clock(cur.time);
+    document.getElementById('src').textContent = 'Open-Meteo · ' + place.name;
+
+    result.setAttribute('data-show', 'true');
+    say('Showing ' + place.name + '.');
+  }
+
+  async function lookup(city) {
+    var t = Date.now();
+    lastRequest = t;
+    busy(true);
+    say('Looking up ' + city + '…');
+
+    try {
+      var gRes = await fetch(GEO + '?name=' + encodeURIComponent(city) + '&count=1&language=en&format=json');
+      if (!gRes.ok) throw new Error('geocoding ' + gRes.status);
+      var g = await gRes.json();
+
+      if (!g.results || !g.results.length) {
+        result.removeAttribute('data-show');
+        say('No city found for "' + city + '". Try adding a country, e.g. "Lahore, Pakistan".', 'error');
+        return;
+      }
+      var place = g.results[0];
+
+      var query = [
+        'latitude=' + place.latitude,
+        'longitude=' + place.longitude,
+        'current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,pressure_msl',
+        'daily=sunrise,sunset',
+        'timezone=auto',
+        'forecast_days=1'
+      ].join('&');
+
+      var mRes = await fetch(MET + '?' + query);
+      if (!mRes.ok) throw new Error('weather ' + mRes.status);
+      var m = await mRes.json();
+
+      if (lastRequest !== t) return; // a newer search superseded this one
+      show(m, place);
+    } catch (err) {
+      result.removeAttribute('data-show');
+      say('Could not reach the weather service. Check your connection and try again.', 'error');
+    } finally {
+      if (lastRequest === t) busy(false);
+    }
+  }
+
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    var city = input.value.trim();
+    if (city.length < 2) { say('Type at least two characters.', 'error'); input.focus(); return; }
+    lookup(city);
+  });
+
+  // Default to a plausible city so the page is useful on first load.
+  input.value = 'Islamabad';
+  lookup('Islamabad');
+})();
+</script>
+</body>
+</html>

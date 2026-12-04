@@ -22,10 +22,41 @@
   --serif: "Fraunces Variable", Georgia, "Times New Roman", serif;
   --sans: "Inter Variable", system-ui, -apple-system, sans-serif;
   --mono: "JetBrains Mono Variable", ui-monospace, "Cascadia Code", Consolas, monospace;
+  /* fallbacks with size-adjust so the swap does not reflow layout (CLS) */
+  --sans-fallback: "Inter Fallback", system-ui, sans-serif;
+  --serif-fallback: "Georgia Fallback", Georgia, serif;
+  --mono-fallback: "Mono Fallback", ui-monospace, monospace;
   --r: 12px;
   --maxw: 1160px;
   --rail: 330px;
   --ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+/* Metric-matched fallbacks: map the real font's metrics onto a local font so
+   text rendered before the webfont arrives occupies nearly the same space. */
+@font-face {
+  font-family: "Inter Fallback";
+  src: local("Arial"), local("Helvetica");
+  size-adjust: 107%;
+  ascent-override: 90%;
+  descent-override: 22.5%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Georgia Fallback";
+  src: local("Times New Roman"), local("Liberation Serif");
+  size-adjust: 96%;
+  ascent-override: 92%;
+  descent-override: 23%;
+  line-gap-override: 0%;
+}
+@font-face {
+  font-family: "Mono Fallback";
+  src: local("Courier New"), local("Liberation Mono");
+  size-adjust: 100%;
+  ascent-override: 83%;
+  descent-override: 21%;
+  line-gap-override: 0%;
 }
 
 @theme inline {

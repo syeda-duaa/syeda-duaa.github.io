@@ -5,12 +5,13 @@
   "private": true,
   "scripts": {
     "dev": "astro dev",
-    "build": "astro build",
+    "build": "astro build && node scripts/sync-preloads.mjs && astro build",
     "preview": "astro preview",
     "check": "astro check",
-    "build:preview": "astro build --config astro.config.preview.mjs",
+    "build:preview": "astro build --config astro.config.preview.mjs && node scripts/sync-preloads.mjs && astro build --config astro.config.preview.mjs",
     "preview:serve": "python3 -m http.server 8080 --bind 0.0.0.0 --directory dist-preview",
-    "preview:dev": "astro dev --config astro.config.preview.mjs"
+    "preview:dev": "astro dev --config astro.config.preview.mjs",
+    "sync:preloads": "node scripts/sync-preloads.mjs"
   },
   "dependencies": {
     "@astrojs/mdx": "^4.0.0",

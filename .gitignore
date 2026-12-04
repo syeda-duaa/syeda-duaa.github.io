@@ -13,12 +13,8 @@ dist-preview/
 # dependencies
 node_modules/
 
-# local QA / tooling
-*.mjs
-!astro.config.mjs
-!astro.config.preview.mjs
-playwright-report/
-test-results/
+# local-only QA scripts (repo tooling lives in scripts/)
+/*.mjs
 
 # OS
 .DS_Store

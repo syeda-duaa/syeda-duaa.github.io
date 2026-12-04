@@ -1,5 +1,6 @@
 ---
 import { withBase } from '../data/site';
+import fontPreloads from '../data/font-preloads.json';
 
 interface Props {
   title: string;
@@ -29,6 +30,9 @@ const ogImage = new URL(`${base}/img/og.png`, site);
 <title>{title}</title>
 <meta name="description" content={description} />
 <link rel="canonical" href={canonical.href} />
+{fontPreloads.map((href: string) => (
+  <link rel="preload" href={withBase(href)} as="font" type="font/woff2" crossorigin="anonymous" />
+))}
 {noindex && <meta name="robots" content="noindex, follow" />}
 
 <meta property="og:type" content={ogType} />
